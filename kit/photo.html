@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:M;src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/montserrat/Montserrat[wght].ttf");font-weight:100 900}
+html,body{margin:0}
+#p{position:relative;width:1080px;height:1350px;overflow:hidden;font-family:M,sans-serif;background:linear-gradient(160deg,#0b1633 0%,#13265a 60%,#1b2f66 100%);color:#fff}
+#glow{position:absolute;right:-200px;top:300px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(249,140,22,.35),transparent 65%)}
+#cap{position:absolute;left:64px;top:90px;width:540px}
+#cap span{display:inline-block;background:#ffc62b;color:#0b1633;font-weight:850;font-size:62px;line-height:1.05;padding:10px 22px 14px;border-radius:16px;margin:8px 0;box-shadow:0 12px 0 rgba(0,0,0,.25)}
+#sub{position:absolute;left:68px;top:400px;width:500px;font-size:40px;font-weight:700;line-height:1.25;color:#dfe6ff}
+#phone{position:absolute;right:56px;top:100px;width:340px;height:736px;border-radius:58px;background:#05070d;padding:16px;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 5px #2b3350;transform:rotate(6deg)}
+#phone img{width:340px;height:736px;border-radius:44px;object-fit:cover;display:block}
+#logo{position:absolute;left:56px;bottom:228px;width:300px;height:300px;filter:drop-shadow(0 0 30px rgba(249,140,22,.45))}
+#name{position:absolute;left:370px;bottom:372px;font-size:56px;font-weight:900}#name b{color:#ffc62b}
+#slogan{position:absolute;left:370px;bottom:318px;font-size:32px;font-weight:600;color:#dfe6ff}
+#bar{position:absolute;left:0;right:0;bottom:0;height:200px;background:#ffc62b;color:#0b1633;display:flex;flex-direction:column;justify-content:center;padding:0 70px}
+#bar .t{font-size:54px;font-weight:900}#bar .s{font-size:32px;font-weight:700;margin-top:6px}
+</style></head><body><div id="p"><div id="glow"></div><div id="cap"></div><div id="sub"></div>
+<div id="phone"><img id="im" alt=""></div><img id="logo" src="../assets/logo.png" alt="">
+<div id="name">Auto Service <b>PRO</b></div><div id="slogan">Votre voiture entre de bonnes mains !</div>
+<div id="bar"><div class="t" id="cta"></div><div class="s">App Store · Google Play</div></div></div>
+<script>
+var TH=__THEME__;var c=document.getElementById('cap');(TH.hook||[]).forEach(function(l,i){if(i)c.appendChild(document.createElement('br'));var s=document.createElement('span');s.textContent=String(l).replace(/ ([?!:;])/g,'\u00a0$1');c.appendChild(s)});
+document.getElementById('sub').textContent=TH.asub||TH.qsub||'';document.getElementById('im').src='../assets/'+(TH.screenA||'home')+'.jpg';
+document.getElementById('cta').textContent=TH.pro?'Inscris-toi gratuitement':'Télécharge l’appli';
+</script></body></html>
