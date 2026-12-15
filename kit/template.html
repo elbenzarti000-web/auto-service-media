@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:M;src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/montserrat/Montserrat[wght].ttf");font-weight:100 900}
+html,body{margin:0;background:#0b1633}
+#s{position:relative;width:720px;height:1280px;overflow:hidden;font-family:M,sans-serif}
+.ab{position:absolute}
+#stars i{position:absolute;width:3px;height:3px;border-radius:2px;background:#fff;opacity:.55}
+#sun{left:520px;top:150px;width:110px;height:110px;border-radius:50%;background:#fff3b0;box-shadow:0 0 80px 30px rgba(255,236,160,.6)}
+#road{left:0;right:0;top:930px;height:350px;background:#20232b}
+#road:before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:#3a3f4b}
+#grass{left:0;right:0;top:880px;height:52px;background:#5e9e4a}
+#dash{left:0;top:1090px;height:12px;width:3000px;background:repeating-linear-gradient(90deg,#ffc62b 0 90px,transparent 90px 180px)}
+#lamp{left:560px;top:520px;width:14px;height:420px;background:#2c3550}
+#lamp:after{content:"";position:absolute;left:-70px;top:-6px;width:84px;height:16px;border-radius:8px;background:#2c3550}
+#glow{left:420px;top:510px;width:240px;height:520px;background:radial-gradient(ellipse 50% 100% at 50% 0%,rgba(255,214,120,.26),transparent)}
+#car{left:130px;top:745px;width:460px;height:230px}
+.puff{position:absolute;width:90px;height:90px;border-radius:50%;background:rgba(220,225,235,.55);filter:blur(6px)}
+#cap{left:40px;right:40px;top:130px;text-align:center}
+#cap span{display:inline-block;background:#ffc62b;color:#0b1633;font-weight:850;font-size:60px;line-height:1.08;padding:10px 22px 14px;border-radius:14px;margin:6px 0;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+#sub{left:30px;right:30px;top:335px;text-align:center;color:#fff;font-weight:700;font-size:34px;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+#phone{left:186px;top:410px;width:340px;height:736px;border-radius:52px;background:#05070d;padding:14px;box-sizing:content-box;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 4px #2b3350}
+#phone img{position:absolute;left:14px;top:14px;width:340px;height:736px;border-radius:40px;object-fit:cover}
+#pins i{position:absolute;width:34px;height:34px;margin:-34px 0 0 -17px;border-radius:50% 50% 50% 0;transform-origin:50% 100%;background:#ffc62b;box-shadow:0 0 0 4px #0b1633}
+#tow{left:-480px;top:836px;width:300px;height:136px}
+#end{inset:0;background:#0b1633;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff}
+#logo{width:440px;height:440px;margin-top:-60px;filter:drop-shadow(0 0 40px rgba(249,140,22,.45))}#logo img{width:100%;height:100%}
+#end h1{margin:10px 0 0;font-size:72px;font-weight:900;letter-spacing:-1px}
+#end h1 b{color:#ffc62b}
+#end p{margin:18px 50px 0;font-size:38px;font-weight:600;color:#dfe6ff}
+#cta{margin-top:60px;background:#ffc62b;color:#0b1633;font-weight:850;font-size:44px;padding:24px 50px;border-radius:60px}
+#fade{inset:0;background:#0b1633;pointer-events:none}
+</style></head><body><div id="s">
+<div id="stars" class="ab" style="inset:0"></div><div id="sun" class="ab"></div>
+<div id="glow" class="ab"></div><div id="lamp" class="ab"></div>
+<div id="grass" class="ab"></div><div id="road" class="ab"></div><div id="dash" class="ab"></div>
+<svg id="tow" class="ab" viewBox="0 0 440 200"><rect x="10" y="60" width="260" height="90" rx="10" fill="#ffc62b"/><rect x="270" y="20" width="140" height="130" rx="16" fill="#ffc62b"/><rect x="295" y="40" width="90" height="50" rx="8" fill="#9fd0ff"/><rect x="300" y="6" width="60" height="14" rx="4" fill="#f97316"/><path d="M40 60 L120 10" stroke="#2c3550" stroke-width="12"/><circle cx="80" cy="155" r="34" fill="#15171d"/><circle cx="80" cy="155" r="14" fill="#8d94a6"/><circle cx="340" cy="155" r="34" fill="#15171d"/><circle cx="340" cy="155" r="14" fill="#8d94a6"/><text x="140" y="118" font-family="M" font-weight="900" font-size="30" fill="#0b1633" text-anchor="middle">DÉPANNAGE</text></svg>
+<svg id="car" class="ab" viewBox="0 0 460 230"><path id="body" d="M30 150 Q34 105 90 98 L150 50 Q170 36 200 36 L300 36 Q330 36 350 56 L395 98 Q440 104 444 150 L444 170 L30 170 Z" fill="#eef1f7"/><path d="M165 60 L200 46 L262 46 L262 98 L128 98 Z" fill="#9fd0ff"/><path d="M276 46 L300 46 Q320 46 335 62 L366 98 L276 98 Z" fill="#9fd0ff"/><rect x="30" y="128" width="414" height="10" fill="#cfd6e4"/><circle id="hzL" cx="40" cy="124" r="11" fill="#f97316"/><circle id="hzR" cx="436" cy="124" r="11" fill="#f97316"/><circle cx="115" cy="172" r="40" fill="#15171d"/><circle cx="115" cy="172" r="16" fill="#8d94a6"/><circle cx="360" cy="172" r="40" fill="#15171d"/><circle cx="360" cy="172" r="16" fill="#8d94a6"/></svg>
+<div id="puffs" class="ab" style="left:440px;top:690px"><i class="puff"></i><i class="puff"></i><i class="puff"></i></div>
+<div id="phone" class="ab"><img id="imA" alt=""><img id="imM" src="../assets/map.jpg" alt=""><div id="pins" class="ab" style="left:14px;top:14px;width:340px;height:736px;overflow:hidden;border-radius:40px"></div></div>
+<div id="cap" class="ab"></div><div id="sub" class="ab"></div>
+<div id="end" class="ab"><div id="logo"><img src="../assets/logo.png" alt=""></div><h1>Auto Service <b>PRO</b></h1><p>Votre voiture entre de bonnes mains !</p><div id="cta"></div></div>
+<div id="fade" class="ab"></div>
+</div><script>
+var TH=__THEME__;
+const $=id=>document.getElementById(id);
+$('imA').src='../assets/'+(TH.screenA||'home')+'.jpg';$('body').setAttribute('fill',TH.car||'#eef1f7');$('cta').textContent=TH.pro?'Inscris-toi sur l’appli':'Télécharge l’appli';
+$('s').style.background=TH.night?'linear-gradient(#0b1633 0%,#13265a 62%,#1b2f66 100%)':'linear-gradient(#4fa3e3 0%,#9fd2f5 60%,#cfeaff 100%)';
+$('sun').style.display=TH.night?'none':'block';$('glow').style.display=TH.night?'block':'none';$('grass').style.display=TH.night?'none':'block';
+const st=$('stars');if(TH.night)for(let i=0;i<40;i++){const e=document.createElement('i');e.style.left=(i*173%700+10)+'px';e.style.top=(i*97%560+20)+'px';st.appendChild(e)}
+const PINS=[[80,240],[225,300],[135,420],[270,465],[100,545],[205,615],[290,225],[55,380]];
+PINS.forEach(p=>{const e=document.createElement('i');e.style.left=p[0]+'px';e.style.top=p[1]+'px';$('pins').appendChild(e)});
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=x=>1-Math.pow(1-cl(x),3);
+function back(x){x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)}
+let lastCap='';
+function cap(t0,t,lines,sub){const c=$('cap');const key=lines.join('|');if(key!==lastCap){c.replaceChildren();lines.forEach((l,i)=>{if(i)c.appendChild(document.createElement('br'));const sp=document.createElement('span');sp.textContent=l;c.appendChild(sp)});lastCap=key}
+ [...c.querySelectorAll('span')].forEach((s,i)=>{const k=back((t-t0-i*.12)/.35);s.style.transform='scale('+k+') rotate('+(-2+i*3)*(1-cl((t-t0)/.35))+'deg)';s.style.opacity=cl((t-t0-i*.12)/.15)});
+ $('sub').textContent=sub||'';$('sub').style.opacity=cl((t-t0-.4)/.3)}
+window.render=function(t){
+ const S=[0,3.5,6.5,10.5,14.5,17.5,21];const sc=S.findIndex((v,i)=>t>=v&&t<S[i+1]);
+ let f=0;for(const c of S.slice(1,-1)){const d=Math.abs(t-c);if(d<.18)f=Math.max(f,1-d/.18)}
+ f=Math.max(f,1-cl(t/.25),cl((t-20.4)/.6));$('fade').style.opacity=f*.9;
+ const road=(sc===0||sc===1||sc===4);
+ ['road','dash','car','puffs','stars','sun','grass'].forEach(id=>{$(id).style.visibility=road?'visible':'hidden'});['lamp','glow'].forEach(id=>{$(id).style.visibility=road&&TH.night?'visible':'hidden'});
+ $('phone').style.display=(sc>=1&&sc<=3)?'block':'none';$('end').style.display=sc===5?'flex':'none';$('tow').style.display=(sc===4&&TH.tow)?'block':'none';
+ const blink=Math.floor(t*2)%2===0;$('hzL').style.opacity=$('hzR').style.opacity=(TH.hazard&&sc<=1&&blink)?1:.25;
+ [...$('puffs').children].forEach((p,i)=>{const k=((t*.6+i/3)%1);p.style.transform='translate('+(k*60-20)+'px,'+(-k*160)+'px) scale('+(0.6+k*1.4)+')';p.style.opacity=(TH.smoke&&sc<=1)?(1-k)*.9:0});
+ $('car').style.transform='translateX(0)';$('dash').style.transform='translateX(0)';
+ if(sc===0){cap(0,t,TH.hook,'');if(TH.pro){const k=ease(t/1.6);$('car').style.transform='translateX('+(-700*(1-k))+'px)'}else if(TH.smoke||TH.hazard)$('car').style.transform='translateX('+(Math.sin(t*40)*1.5)+'px)'}
+ if(sc===1){const k=ease((t-3.5)/.6);$('phone').style.transform='translateY('+(900*(1-k))+'px) rotate('+(8*(1-k))+'deg)';$('imA').style.opacity=1;$('imM').style.opacity=0;$('pins').style.opacity=0;$('imA').style.filter='brightness(.25) blur(2px)';cap(3.5,t,[TH.q],TH.qsub)}
+ if(sc===2){$('phone').style.transform='none';$('imA').style.filter='none';$('imA').style.opacity=1;$('imM').style.opacity=0;$('pins').style.opacity=0;$('imA').style.transform='scale('+(1+.06*ease((t-6.5)/4))+')';cap(6.5,t,TH.a,TH.asub)}
+ if(sc===3){$('phone').style.transform='none';const k=cl((t-10.5)/.35);$('imM').style.opacity=k;$('imA').style.opacity=1-k;$('pins').style.opacity=1;
+  [...$('pins').children].forEach((p,i)=>{p.style.transform='rotate(-45deg) scale('+back((t-10.9-i*.22)/.3)+')'});cap(10.5,t,TH.b,TH.bsub)}
+ if(sc===4){$('hzL').style.opacity=$('hzR').style.opacity=.25;cap(14.5,t,TH.c,'');
+  if(TH.tow){const k=ease((t-14.5)/1.1);$('tow').style.transform='translateX('+(k*420)+'px)';$('tow').style.opacity=1-cl((t-16.4)/.4)}
+  const g=cl((t-16)/1.5);$('car').style.transform='translateX('+(g*g*900)+'px)';$('dash').style.transform='translateX('+(-((t*700)%180))+'px)'}
+ if(sc===5){$('cap').replaceChildren();lastCap='';$('sub').textContent='';const k=back((t-17.5)/.5);$('logo').style.transform='scale('+k+') rotate('+(-10*(1-cl((t-17.5)/.5)))+'deg)';
+  [...$('end').children].slice(1).forEach((c,i)=>{const q=ease((t-17.8-i*.18)/.4);c.style.opacity=q;c.style.transform='translateY('+(40*(1-q))+'px)'});$('cta').style.transform='scale('+(1+.04*Math.sin((t-17.5)*6))+')'}
+};
+</script></body></html>
