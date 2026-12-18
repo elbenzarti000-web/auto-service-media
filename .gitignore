@@ -2,3 +2,4 @@ kit/build/
 *.tmp.mp4
 kit3d/node_modules/
 kit3d/build/
+__pycache__/
