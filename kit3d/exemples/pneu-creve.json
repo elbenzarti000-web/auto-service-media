@@ -1,0 +1,12 @@
+{"id":"pneu-creve-jour","env":{"night":false,"rain":false},"car":{"color":"#2b6cb0"},
+ "props":{"hood":false,"smoke":false,"hazard":true,"triangle":true,"rail":true,"flat":true,"arrive":"van","arrive_at":17.5},
+ "shots":[
+  {"dur":3.2,"cam":"tire_close","hook":"Pneu crevé\nsur la route ?","sub":"Ne fais pas cette erreur","voice":"Pneu crevé sur la route ? Ne fais pas cette erreur."},
+  {"dur":4.5,"cam":"side_wide","n":"1","cap":"Gare-toi bien à droite","small":"warnings allumés","voice":"D'abord, gare-toi bien à droite, warnings allumés."},
+  {"dur":4.5,"cam":"triangle","n":"2","cap":"Gilet, puis triangle","small":"si tu peux le faire sans danger","voice":"Gilet sur le dos, puis le triangle, si tu peux le faire sans danger."},
+  {"dur":4.3,"cam":"rail","n":"3","cap":"Pas de bricolage\nau bord de la route","small":"tu restes à l'abri","voice":"Et pas de bricolage au bord de la route : tu restes à l'abri."},
+  {"dur":5.5,"cam":"arrival","big":"Un mécano à domicile\n*vient jusqu'à toi.*","voice":"Avec Auto Service PRO, un mécano à domicile vient jusqu'à toi."},
+  {"dur":3.5,"cam":"wide_high","big":"*Auto Service PRO*","voice":"Télécharge l'appli."}],
+ "caption":"Pneu crevé sur la route ? Gare-toi à droite, gilet, triangle si c'est sans danger, et pas de bricolage au bord de la route. Un mécano à domicile peut venir jusqu'à toi avec Auto Service PRO.",
+ "title":"Pneu crevé sur la route : l'erreur à ne pas faire","x":"Pneu crevé sur la route ? Gare-toi à droite, gilet, triangle si c'est sans danger. Un mécano à domicile vient jusqu'à toi avec Auto Service PRO.",
+ "tags":["pneucreve","securiteroutiere","astuceauto","mecanicien","voiture"]}

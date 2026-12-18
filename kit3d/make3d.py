@@ -1,0 +1,110 @@
+# Fabrique la vidéo 3D du jour : rendu des plans, musique, voix off calée plan par plan, post.json.
+# Usage (depuis la racine du dépôt) : python3 -I kit3d/make3d.py JOUR --script sujet.json [--voice voix.mp3] [--name dossier]
+import argparse, json, os, subprocess, sys, shutil, time, wave, re
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+K = os.path.join(ROOT, 'kit3d')
+LINKS = ("iPhone : https://apps.apple.com/fr/app/autoservicepro/id6760113642\n"
+         "Android : https://play.google.com/store/apps/details?id=app.emergent.proadminbuild0d6c5d7e\n"
+         "Site : https://pro-admin-build.emergent.host/")
+
+def run(cmd, **kw):
+    subprocess.run(cmd, check=True, **kw)
+
+def music(path, shots, seed):
+    sr = 44100; D = sum(s['dur'] for s in shots); n = int(sr * D); out = np.zeros(n); rng = np.random.default_rng(seed)
+    def add(sig, at):
+        i = int(at * sr); j = min(n, i + len(sig)); out[i:j] += sig[:j - i]
+    def env(L, a=.005, r=.1):
+        x = np.arange(int(L * sr)) / sr; return x, np.minimum(1, x / a) * np.exp(-x / r)
+    out += np.convolve(rng.standard_normal(n), np.ones(6) / 6, 'same') * .03
+    x = np.arange(n) / sr; out += np.sin(2 * np.pi * 41 * x) * .06 * (1 + np.sin(2 * np.pi * .5 * x)) / 2
+    b = 60 / (92 + seed % 4 * 6); first = shots[0]['dur']
+    roots = [[55, 55, 65.4, 73.4], [49, 49, 58.3, 65.4], [61.7, 61.7, 73.4, 82.4]][seed % 3]
+    i = 0
+    while first + i * b < D - 1.5:
+        tt = first + i * b
+        x, e = env(.4, .002, .14); add(np.sin(2 * np.pi * (48 + 80 * np.exp(-x * 30)) * x) * e * .7, tt)
+        if i % 2: x, e = env(.08, .001, .02); add(rng.standard_normal(len(x)) * e * .12, tt)
+        f = roots[i % 4]; x, e = env(b * .9, .01, .25); add((np.sin(2 * np.pi * f * x) + .3 * np.sin(4 * np.pi * f * x)) * e * .25, tt)
+        i += 1
+    acc = 0
+    for s in shots[:-1]:
+        acc += s['dur']; L = .6; x = np.arange(int(L * sr)) / sr
+        add(np.convolve(rng.standard_normal(len(x)), np.ones(10) / 10, 'same') * np.sin(np.pi * x / L) ** 2 * .4, acc - .35)
+    for k, fq in enumerate([392, 523.3, 659.3, 784]):
+        x, e = env(3, .005, 1.0); add((np.sin(2 * np.pi * fq * x) + .2 * np.sin(4 * np.pi * fq * x)) * e * .18, D - 2.6 + k * .12)
+    out[:int(.3 * sr)] *= np.linspace(0, 1, int(.3 * sr)); out[-int(.8 * sr):] *= np.linspace(1, 0, int(.8 * sr))
+    out = out / np.max(np.abs(out)) * .89; s16 = (out * 32767).astype(np.int16)
+    w = wave.open(path, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr); w.writeframes(np.column_stack([s16, s16]).ravel().tobytes()); w.close()
+
+def duration(p):
+    return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p]).decode().strip())
+
+def voice_cuts(voice, shots):
+    """Coupe la voix aux pauses les plus proches de la part de texte de chaque plan."""
+    D = duration(voice)
+    log = subprocess.run(['ffmpeg', '-i', voice, '-af', 'silencedetect=noise=-35dB:d=0.25', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    st = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', log)]; en = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', log)]
+    mids = [((a + b) / 2, b - a) for a, b in zip(st, en) if 0.2 < (a + b) / 2 < D - 0.2]
+    lines = [s.get('voice', '') for s in shots]; tot = sum(len(l) for l in lines) or 1
+    cuts, acc, prev = [0.0], 0, 0.0
+    for k in range(len(lines) - 1):
+        acc += len(lines[k])
+        if not lines[k + 1]: cuts.append(cuts[-1]); continue
+        target = D * acc / tot; cand = [m for m in mids if m[0] > prev + 0.3]
+        # les longues pauses sont les fins de phrase : elles l'emportent sur une petite pause un peu plus proche
+        c = min(cand, key=lambda m: abs(m[0] - target) - m[1])[0] if cand else target
+        cuts.append(c); prev = c
+    cuts.append(D)
+    return [(cuts[i], cuts[i + 1]) for i in range(len(lines))]
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('jour'); ap.add_argument('--script', required=True)
+    ap.add_argument('--voice'); ap.add_argument('--name'); a = ap.parse_args()
+    sc = json.load(open(a.script)); shots = sc['shots']
+    assert shots and all(s.get('dur', 0) > 0 for s in shots), 'chaque plan doit avoir une durée'
+    name = a.name or a.jour; dest = os.path.join(ROOT, 'media', name); os.makedirs(dest, exist_ok=True)
+    build = os.path.join(ROOT, 'kit3d', 'build', name); os.makedirs(build, exist_ok=True)
+    if not os.path.isdir(os.path.join(K, 'node_modules', 'three')):
+        run(['npm', 'install', '--silent', '--no-audit', '--no-fund'], cwd=K)
+    old = os.path.join(build, 'script.json'); silent = os.path.join(build, 'muet.mp4')
+    same = os.path.exists(old) and os.path.exists(silent) and open(old).read() == open(a.script).read() and os.path.getmtime(silent) > os.path.getmtime(os.path.join(K, 'engine.html'))
+    shutil.copy(a.script, old)
+    rel = os.path.relpath(os.path.join(build, 'script.json'), ROOT)
+    port = '8766'; srv = subprocess.Popen([sys.executable, '-m', 'http.server', port, '-d', ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        time.sleep(1)
+        if not same:  # même script déjà filmé : on garde l'image (utile pour refaire seulement le son)
+          run(['node', os.path.join(K, 'render3d.js'), rel, silent], env=dict(os.environ, PORT=port), cwd=K)
+    finally:
+        srv.terminate()
+    D = sum(s['dur'] for s in shots); mus = os.path.join(build, 'musique.wav'); music(mus, shots, sum(map(ord, sc.get('id', name))) % 97)
+    out = os.path.join(dest, 'video.mp4')
+    if a.voice:
+        segs = voice_cuts(a.voice, shots); f = []; lab = []; start = 0; nxt = 0.0
+        for i, ((s0, s1), sh) in enumerate(zip(segs, shots)):
+            at = max(start + 0.1, nxt)
+            if s1 - s0 > 0.05:
+                ms = int(at * 1000); f.append(f'[1:a]atrim={s0:.3f}:{s1:.3f},asetpts=PTS-STARTPTS,adelay={ms}|{ms}[v{i}]'); lab.append(f'[v{i}]'); nxt = at + (s1 - s0) + 0.1
+            start += sh['dur']
+        if nxt > D + 0.2: print(f'attention : la voix déborde de {nxt - D:.1f} s, raccourcis le texte', file=sys.stderr)
+        f.append(''.join(lab) + f'amix=inputs={len(lab)}:normalize=0,volume=1.6,apad=whole_dur={D}[voice]')
+        f.append('[2:a]volume=0.45[bg]'); f.append('[bg][voice]amix=inputs=2:normalize=0:duration=first,volume=6dB,alimiter=limit=0.95[a]')
+        run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, '-i', a.voice, '-i', mus, '-filter_complex', ';'.join(f), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', str(D), out + '.tmp.mp4'])
+    else:
+        run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, '-i', mus, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'volume=3dB,alimiter=limit=0.95', '-c:a', 'aac', '-b:a', '192k', '-t', str(D), out + '.tmp.mp4'])
+    os.replace(out + '.tmp.mp4', out)
+    tags = ' '.join('#' + t.lstrip('#') for t in sc.get('tags', [])) + ' #autoservice #autoservicepro'
+    cap = sc.get('caption', '').strip()
+    post = {'date': a.jour, 'theme': sc.get('id', name), 'format': '3d' + ('-voix' if a.voice else ''),
+            'video_url': f'https://raw.githubusercontent.com/elbenzarti000-web/auto-service-media/main/media/{name}/video.mp4',
+            'caption': f'{cap}\n\n{LINKS}\n\n{tags}', 'youtube_title': sc.get('title', '')[:75] + ' #shorts',
+            'youtube_description': f'{cap}\n\nAuto Service PRO : votre voiture entre de bonnes mains !\n\n{LINKS}\n\n{tags}',
+            'x_text': sc.get('x', '')[:170] + "\n\niPhone : https://apps.apple.com/fr/app/autoservicepro/id6760113642\nAndroid : https://play.google.com/store/apps/details?id=app.emergent.proadminbuild0d6c5d7e\n#AutoService"}
+    json.dump(post, open(os.path.join(dest, 'post.json'), 'w'), ensure_ascii=False, indent=2)
+    print(out, f'{D:.1f} s')
+
+if __name__ == '__main__':
+    main()

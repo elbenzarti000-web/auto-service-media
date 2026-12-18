@@ -1,0 +1,12 @@
+{"id":"voyant-moteur","env":{"night":true,"rain":false},"car":{"color":"#e2e2e2"},
+ "props":{"hood":false,"smoke":false,"hazard":true,"triangle":false,"rail":true,"arrive":"van","arrive_at":15.8},
+ "shots":[
+  {"dur":3.2,"cam":"hook_close","hook":"Un voyant moteur\ns'allume ?","sub":"Orange ou rouge, ça change tout","voice":"Un voyant moteur s'allume ? Orange ou rouge, ça change tout."},
+  {"dur":4.3,"cam":"side_wide","n":"1","cap":"Rouge : arrête-toi","small":"dès que tu peux, en sécurité","voice":"Rouge : arrête-toi dès que tu peux, en sécurité."},
+  {"dur":4.3,"cam":"front_low","n":"2","cap":"Orange qui clignote :\nralentis","small":"et fais vérifier vite","voice":"Orange qui clignote : ralentis, et fais vérifier vite."},
+  {"dur":4.0,"cam":"rear_low","n":"3","cap":"Orange fixe :\nroule doucement","small":"jusqu'à un pro","voice":"Orange fixe : roule doucement jusqu'à un pro."},
+  {"dur":5.2,"cam":"arrival","big":"Ou un mécano\n*vient jusqu'à toi.*","voice":"Ou mieux : avec Auto Service PRO, un mécano vient jusqu'à toi."},
+  {"dur":3.3,"cam":"wide_high","big":"*Auto Service PRO*","voice":"Télécharge l'appli."}],
+ "caption":"Un voyant moteur s'allume ? Rouge : arrête-toi dès que tu peux, en sécurité. Orange clignotant : ralentis et fais vérifier vite. Orange fixe : roule doucement jusqu'à un pro. Et tu l'avais vu de quelle couleur, toi ?",
+ "title":"Voyant moteur : orange ou rouge, que faire ?","x":"Voyant moteur ? Rouge : arrête-toi en sécurité. Orange clignotant : ralentis, fais vérifier vite. Orange fixe : roule doucement jusqu'à un pro.",
+ "tags":["voyantmoteur","astuceauto","mecanicien","voiture","entretienauto"]}

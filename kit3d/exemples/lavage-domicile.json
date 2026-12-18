@@ -1,0 +1,11 @@
+{"id":"lavage-domicile","env":{"night":false,"rain":false},"car":{"color":"#1f2937"},
+ "props":{"hood":false,"smoke":false,"hazard":false,"triangle":false,"rail":false,"arrive":"van","arrive_at":8.0},
+ "shots":[
+  {"dur":3.2,"cam":"hook_close","hook":"Rendez-vous important\net voiture sale ?","sub":"Tu n'as même pas à bouger","voice":"Un rendez-vous important, et ta voiture est sale ? Tu n'as même pas à bouger."},
+  {"dur":4.5,"cam":"side_wide","n":"1","cap":"Ouvre Auto Service PRO","small":"rubrique nettoyage","voice":"Ouvre Auto Service PRO, rubrique nettoyage."},
+  {"dur":5.5,"cam":"arrival","n":"2","cap":"Un pro du lavage\nse déplace","small":"chez toi ou au bureau","voice":"Un pro du lavage se déplace chez toi ou au bureau."},
+  {"dur":4.5,"cam":"top_orbit","n":"3","cap":"Tu continues ta journée","small":"il s'occupe de tout","voice":"Toi, tu continues ta journée."},
+  {"dur":3.5,"cam":"wide_high","big":"*Auto Service PRO*","voice":"Auto Service PRO. Télécharge l'appli."}],
+ "caption":"Un rendez-vous important et ta voiture est sale ? Sur Auto Service PRO, trouve un pro du lavage qui se déplace chez toi ou au bureau. Tague quelqu'un qui n'a jamais le temps d'aller au lavage.",
+ "title":"Voiture sale avant un rendez-vous ? Le lavage vient à toi","x":"Voiture sale avant un rendez-vous ? Sur Auto Service PRO, un pro du lavage se déplace chez toi ou au bureau.",
+ "tags":["lavageauto","nettoyageauto","voiturepropre","detailing","voiture"]}

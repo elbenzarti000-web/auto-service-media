@@ -1,0 +1,11 @@
+{"id":"pro-domicile","env":{"night":false,"rain":false},"car":{"color":"#b91c1c"},
+ "props":{"hood":true,"smoke":false,"hazard":true,"triangle":false,"rail":true,"arrive":"van","arrive_at":3.4},
+ "shots":[
+  {"dur":3.2,"cam":"rear_low","hook":"Mécano, laveur,\ncarrossier à domicile ?","sub":"Les clients sont près de toi","voice":"Mécano, laveur ou carrossier à domicile ? Tes clients sont près de toi."},
+  {"dur":5.0,"cam":"arrival","n":"1","cap":"Ton profil sur la carte","small":"les automobilistes du coin te voient","voice":"Avec Auto Service PRO, ton profil apparaît sur la carte, et les automobilistes du coin te voient."},
+  {"dur":4.5,"cam":"side_wide","n":"2","cap":"Tu reçois des demandes","small":"messagerie et rendez-vous","voice":"Tu reçois leurs demandes, avec la messagerie et les rendez-vous."},
+  {"dur":4.3,"cam":"front_low","n":"3","cap":"Premium :\n30 jours d'essai","small":"pour démarrer","voice":"Et tu peux tester le Premium pendant trente jours."},
+  {"dur":3.5,"cam":"wide_high","big":"Inscris-toi sur\n*Auto Service PRO*","voice":"Inscris-toi sur Auto Service PRO."}],
+ "caption":"Tu es mécano, laveur ou carrossier à domicile ? Sur Auto Service PRO, ton profil apparaît sur la carte et tu reçois les demandes des automobilistes près de toi, avec 30 jours d'essai Premium. Partage à un pro qui cherche des clients.",
+ "title":"Pro de l'auto à domicile ? Reçois des clients près de toi","x":"Mécano, laveur ou carrossier à domicile ? Sur Auto Service PRO, reçois les demandes des automobilistes près de toi. 30 jours d'essai Premium.",
+ "tags":["mecanicienadomicile","autoentrepreneur","mecanicien","garage","voiture"]}
