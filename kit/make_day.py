@@ -48,9 +48,9 @@ tags = ' '.join('#' + t for t in th.get('tags', []) + ['autoservice', 'autoservi
 post = {"date": day.isoformat(), "theme": th.get('id', name),
         "video_url": "https://raw.githubusercontent.com/elbenzarti000-web/auto-service-media/main/media/%s/video.mp4" % name,
         "photo_url": "https://raw.githubusercontent.com/elbenzarti000-web/auto-service-media/main/media/%s/photo.jpg" % name,
-        "caption": th['caption'] + ' Télécharge Auto Service PRO, lien dans la bio.\n\n' + LINKS + '\n\n' + tags,
+        "caption": th['caption'] + ' Télécharge Auto Service PRO, lien dans la bio. Abonne-toi pour une astuce auto chaque jour.\n\n' + LINKS + '\n\n' + tags,
         "youtube_title": (th['title'] + ' #shorts')[:100],
-        "youtube_description": th['caption'] + '\n\nAuto Service PRO : votre voiture entre de bonnes mains !\n\n' + LINKS + '\n\n' + tags,
+        "youtube_description": th['caption'] + ' Abonne-toi pour une astuce auto chaque jour.\n\nAuto Service PRO : votre voiture entre de bonnes mains !\n\n' + LINKS + '\n\n' + tags,
         "x_text": th['x'] + '\n\niPhone : ' + APPLE + '\nAndroid : ' + PLAY + '\n#AutoService'}
 json.dump(post, open(os.path.join(outdir, 'post.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 print(json.dumps(post, ensure_ascii=False, indent=2))

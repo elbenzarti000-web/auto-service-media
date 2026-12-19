@@ -134,8 +134,8 @@ def main():
     cap = sc.get('caption', '').strip()
     post = {'date': a.jour, 'theme': sc.get('id', name), 'format': '3d' + ('-voix' if a.voice else ''),
             'video_url': f'https://raw.githubusercontent.com/elbenzarti000-web/auto-service-media/main/media/{name}/video.mp4',
-            'caption': f'{cap}\n\n{LINKS}\n\n{tags}', 'youtube_title': sc.get('title', '')[:75] + ' #shorts',
-            'youtube_description': f'{cap}\n\nAuto Service PRO : votre voiture entre de bonnes mains !\n\n{LINKS}\n\n{tags}',
+            'caption': f'{cap}\n\nAbonne-toi pour une astuce auto chaque jour.\n\n{LINKS}\n\n{tags}', 'youtube_title': sc.get('title', '')[:75] + ' #shorts',
+            'youtube_description': f'{cap} Abonne-toi pour une astuce auto chaque jour.\n\nAuto Service PRO : votre voiture entre de bonnes mains !\n\n{LINKS}\n\n{tags}',
             'x_text': sc.get('x', '')[:170] + "\n\niPhone : https://apps.apple.com/fr/app/autoservicepro/id6760113642\nAndroid : https://play.google.com/store/apps/details?id=app.emergent.proadminbuild0d6c5d7e\n#AutoService"}
     json.dump(post, open(os.path.join(dest, 'post.json'), 'w'), ensure_ascii=False, indent=2)
     print(out, f'{D:.1f} s')
