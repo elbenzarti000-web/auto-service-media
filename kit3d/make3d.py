@@ -92,7 +92,8 @@ def subs_ass(path, placed):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('jour'); ap.add_argument('--script', required=True)
-    ap.add_argument('--voice'); ap.add_argument('--name'); a = ap.parse_args()
+    ap.add_argument('--voice'); ap.add_argument('--name')
+    ap.add_argument('--soustitres', action='store_true', help='graver les sous-titres de la voix (désactivé par défaut, choix de BenX du 19/12)'); a = ap.parse_args()
     sc = json.load(open(a.script)); shots = sc['shots']
     assert shots and all(s.get('dur', 0) > 0 for s in shots), 'chaque plan doit avoir une durée'
     name = a.name or a.jour; dest = os.path.join(ROOT, 'media', name); os.makedirs(dest, exist_ok=True)
@@ -123,7 +124,8 @@ def main():
         if nxt > D + 0.2: print(f'attention : la voix déborde de {nxt - D:.1f} s, raccourcis le texte', file=sys.stderr)
         f.append(''.join(lab) + f'amix=inputs={len(lab)}:normalize=0,volume=1.6,apad=whole_dur={D}[voice]')
         f.append('[2:a]volume=0.45[bg]'); f.append('[bg][voice]amix=inputs=2:normalize=0:duration=first,volume=6dB,alimiter=limit=0.95[a]')
-        ass = os.path.join(build, 'soustitres.ass'); subs_ass(ass, placed); f.append(f"[0:v]ass={ass}[vo]")
+        if a.soustitres: ass = os.path.join(build, 'soustitres.ass'); subs_ass(ass, placed); f.append(f"[0:v]ass={ass}[vo]")
+        else: f.append('[0:v]null[vo]')
         run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, '-i', a.voice, '-i', mus, '-filter_complex', ';'.join(f), '-map', '[vo]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', str(D), out + '.tmp.mp4'])
     else:
         run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, '-i', mus, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'volume=3dB,alimiter=limit=0.95', '-c:a', 'aac', '-b:a', '192k', '-t', str(D), out + '.tmp.mp4'])
