@@ -1,0 +1,12 @@
+{"id":"batterie-hiver","env":{"night":false,"rain":false},"car":{"color":"#1d4ed8"},
+ "props":{"hood":true,"smoke":false,"hazard":true,"triangle":false,"rail":false,"arrive":"van","arrive_at":3.6},
+ "shots":[
+  {"dur":3.6,"cam":"hook_close","hook":"Ta batterie te lâche\nun matin d'hiver ?","sub":"Pas besoin de remorquer","voice":"Ta batterie te lâche un matin d'hiver ? Pas besoin de remorquer ta voiture."},
+  {"dur":4.6,"cam":"arrival","n":"1","cap":"Un mécano vient\njusqu'à toi","small":"il se déplace, près de chez toi","voice":"Avec Auto Service PRO, trouve un mécano qui se déplace jusqu'à toi."},
+  {"dur":4.4,"cam":"side_wide","n":"2","cap":"Devis et rendez-vous\ndans l'appli","small":"pros vérifiés et notés","voice":"Devis, rendez-vous et avis clients : tout se passe dans l'appli."},
+  {"dur":3.4,"cam":"front_low","n":"3","cap":"Et tu repars","small":"sans bouger de chez toi","voice":"Et tu repars, sans bouger de chez toi."},
+  {"dur":4.2,"cam":"wide_high","big":"Gratuit sur\n*Auto Service PRO*","voice":"Auto Service PRO, gratuit sur iPhone et Android. Abonne-toi !"}],
+ "caption":"Ta batterie te lâche un matin d'hiver ? Pas besoin de remorquer : sur Auto Service PRO, trouve un mécano qui se déplace jusqu'à toi, avec devis, rendez-vous et avis clients dans l'appli.",
+ "title":"Batterie à plat un matin d'hiver ? Un mécano vient jusqu'à toi",
+ "x":"Batterie à plat un matin d'hiver ? Sur Auto Service PRO, trouve un mécano qui se déplace jusqu'à toi.",
+ "tags":["batterie","panne","hiver","mecanicienadomicile","voiture"]}

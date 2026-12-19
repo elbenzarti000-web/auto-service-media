@@ -123,12 +123,12 @@ def main():
             start += sh['dur']
         if nxt > D + 0.2: print(f'attention : la voix déborde de {nxt - D:.1f} s, raccourcis le texte', file=sys.stderr)
         f.append(''.join(lab) + f'amix=inputs={len(lab)}:normalize=0,volume=1.6,apad=whole_dur={D}[voice]')
-        f.append('[2:a]volume=0.45[bg]'); f.append('[bg][voice]amix=inputs=2:normalize=0:duration=first,volume=6dB,alimiter=limit=0.95[a]')
+        f.append('[2:a]lowpass=f=900,lowpass=f=900,volume=0.5[bg]'); f.append('[bg][voice]amix=inputs=2:normalize=0:duration=first,volume=6dB,alimiter=limit=0.95[a]')
         if a.soustitres: ass = os.path.join(build, 'soustitres.ass'); subs_ass(ass, placed); f.append(f"[0:v]ass={ass}[vo]")
         else: f.append('[0:v]null[vo]')
         run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, '-i', a.voice, '-i', mus, '-filter_complex', ';'.join(f), '-map', '[vo]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', str(D), out + '.tmp.mp4'])
     else:
-        run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, '-i', mus, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'volume=3dB,alimiter=limit=0.95', '-c:a', 'aac', '-b:a', '192k', '-t', str(D), out + '.tmp.mp4'])
+        run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, '-i', mus, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'lowpass=f=900,lowpass=f=900,volume=3dB,alimiter=limit=0.95', '-c:a', 'aac', '-b:a', '192k', '-t', str(D), out + '.tmp.mp4'])
     os.replace(out + '.tmp.mp4', out)
     tags = ' '.join('#' + t.lstrip('#') for t in sc.get('tags', [])) + ' #autoservice #autoservicepro'
     cap = sc.get('caption', '').strip()
