@@ -60,6 +60,36 @@ def voice_cuts(voice, shots):
     cuts.append(D)
     return [(cuts[i], cuts[i + 1]) for i in range(len(lines))]
 
+def subs_ass(path, placed):
+    """Sous-titres façon TikTok : la phrase dite, par paquets de 2 à 4 mots, calés dans la durée de chaque segment de voix."""
+    def ts(t):
+        t = max(0, t); return f'{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}'
+    ev = []
+    for at, dur, text in placed:
+        words = []
+        for w in text.replace('\n', ' ').split():  # « route ? » : la ponctuation française isolée reste avec son mot
+            if words and w in '?!:;»': words[-1] += '\u00a0' + w
+            else: words.append(w)
+        sents, cur = [], []
+        for w in words:
+            cur.append(w)
+            if w[-1] in '.?!:,': sents.append(cur); cur = []
+        if cur: sents.append(cur)
+        chunks = []
+        for se in sents:  # paquets équilibrés de 3 mots au plus, pour ne pas laisser un mot seul
+            k = -(-len(se) // 3); base, extra = divmod(len(se), k); i = 0
+            for j in range(k):
+                n = base + (1 if j < extra else 0); chunks.append(' '.join(se[i:i + n])); i += n
+        tot = sum(len(c) for c in chunks) or 1; t = at
+        for c in chunks:
+            d = dur * len(c) / tot
+            ev.append(f'Dialogue: 0,{ts(t)},{ts(t + d)},S,,0,0,0,,{c.replace("{", "(").replace("}", ")")}'); t += d
+    head = ('[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\n\n[V4+ Styles]\n'
+            'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n'
+            'Style: S,Inter,78,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,7,2,2,80,80,760,1\n\n'
+            '[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n')
+    open(path, 'w').write(head + '\n'.join(ev) + '\n')
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('jour'); ap.add_argument('--script', required=True)
     ap.add_argument('--voice'); ap.add_argument('--name'); a = ap.parse_args()
@@ -83,16 +113,18 @@ def main():
     D = sum(s['dur'] for s in shots); mus = os.path.join(build, 'musique.wav'); music(mus, shots, sum(map(ord, sc.get('id', name))) % 97)
     out = os.path.join(dest, 'video.mp4')
     if a.voice:
-        segs = voice_cuts(a.voice, shots); f = []; lab = []; start = 0; nxt = 0.0
+        segs = voice_cuts(a.voice, shots); f = []; lab = []; start = 0; nxt = 0.0; placed = []
         for i, ((s0, s1), sh) in enumerate(zip(segs, shots)):
             at = max(start + 0.1, nxt)
             if s1 - s0 > 0.05:
                 ms = int(at * 1000); f.append(f'[1:a]atrim={s0:.3f}:{s1:.3f},asetpts=PTS-STARTPTS,adelay={ms}|{ms}[v{i}]'); lab.append(f'[v{i}]'); nxt = at + (s1 - s0) + 0.1
+                if sh.get('voice'): placed.append((at, s1 - s0, sh['voice']))
             start += sh['dur']
         if nxt > D + 0.2: print(f'attention : la voix déborde de {nxt - D:.1f} s, raccourcis le texte', file=sys.stderr)
         f.append(''.join(lab) + f'amix=inputs={len(lab)}:normalize=0,volume=1.6,apad=whole_dur={D}[voice]')
         f.append('[2:a]volume=0.45[bg]'); f.append('[bg][voice]amix=inputs=2:normalize=0:duration=first,volume=6dB,alimiter=limit=0.95[a]')
-        run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, '-i', a.voice, '-i', mus, '-filter_complex', ';'.join(f), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', str(D), out + '.tmp.mp4'])
+        ass = os.path.join(build, 'soustitres.ass'); subs_ass(ass, placed); f.append(f"[0:v]ass={ass}[vo]")
+        run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, '-i', a.voice, '-i', mus, '-filter_complex', ';'.join(f), '-map', '[vo]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', str(D), out + '.tmp.mp4'])
     else:
         run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, '-i', mus, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'volume=3dB,alimiter=limit=0.95', '-c:a', 'aac', '-b:a', '192k', '-t', str(D), out + '.tmp.mp4'])
     os.replace(out + '.tmp.mp4', out)
