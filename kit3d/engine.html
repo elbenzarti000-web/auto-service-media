@@ -31,7 +31,7 @@ const S=new THREE.Scene();S.background=new THREE.Color(NIGHT?0x070b18:0x9fc6ea);
 const C=new THREE.PerspectiveCamera(50,W/H,.1,400);
 S.add(new THREE.HemisphereLight(NIGHT?0x3a4a7a:0xdbeaff,NIGHT?0x0a0a10:0x5a5040,NIGHT?.55:1.1));
 const sun=new THREE.DirectionalLight(NIGHT?0x8fa6ff:0xfff1dc,NIGHT?.35:2.6);sun.position.set(-20,30,-10);
-if(!NIGHT){sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25,far:90})}S.add(sun);
+if(!NIGHT){sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25,far:90})}S.add(sun);
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c},o));
 const road=new THREE.Mesh(new THREE.PlaneGeometry(14,400),M(NIGHT?0x17191e:0x3a3d44,{roughness:RAIN?.42:.85,metalness:RAIN?.25:0}));road.rotation.x=-Math.PI/2;road.receiveShadow=true;S.add(road);
 const grass=new THREE.Mesh(new THREE.PlaneGeometry(400,400),M(NIGHT?0x0d1a10:0x4f7a3a,{roughness:1}));grass.rotation.x=-Math.PI/2;grass.position.y=-.02;grass.receiveShadow=true;S.add(grass);
@@ -41,23 +41,46 @@ for(const x of[-6.6,6.6]){const l=new THREE.Mesh(new THREE.PlaneGeometry(.16,400
 for(let z=-116;z<60;z+=28){const g=new THREE.Group();const pm=M(0x2b2f36,{metalness:.6,roughness:.4});const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,7.5,10),pm);pole.position.y=3.75;g.add(pole);
  const arm=new THREE.Mesh(new THREE.BoxGeometry(1.8,.1,.12),pm);arm.position.set(-.9,7.45,0);g.add(arm);
  const lamp=new THREE.Mesh(new THREE.BoxGeometry(.7,.12,.3),M(0xffd9a0,{emissive:0xffc070,emissiveIntensity:NIGHT?3:0}));lamp.position.set(-1.7,7.35,0);g.add(lamp);
- if(NIGHT){const sp=new THREE.SpotLight(0xffc27a,150,30,.8,.6,1.3);sp.position.set(-1.7,7.3,0);sp.target.position.set(-2.4,0,0);g.add(sp,sp.target);if(z===-4){sp.castShadow=true;sp.shadow.mapSize.set(1024,1024)}}
+ if(NIGHT){const sp=new THREE.SpotLight(0xffc27a,150,30,.8,.6,1.3);sp.position.set(-1.7,7.3,0);sp.target.position.set(-2.4,0,0);g.add(sp,sp.target);if(z===-4){sp.castShadow=true;sp.shadow.mapSize.set(2048,2048)}}
  g.rotation.y=Math.PI;g.position.set(-8.6,0,z);S.add(g)}
 const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
 for(let i=0;i<90;i++){const x=(rnd()<.5?-1:1)*(10+rnd()*40),z=-170+rnd()*230,h=3+rnd()*5;const t=new THREE.Mesh(new THREE.ConeGeometry(h*.32,h,8),M(NIGHT?0x0b2214:0x2f5a2a,{roughness:1}));t.position.set(x,h/2+.8,z);t.castShadow=!NIGHT;S.add(t);
  const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.9,6),M(0x3a2a1c));tr.position.set(x,.45,z);S.add(tr)}
 if(P.rail){const rm=M(0x9aa3ad,{metalness:.8,roughness:.35});const bar=new THREE.Mesh(new THREE.BoxGeometry(.06,.32,160),rm);bar.position.set(-7.6,.62,10);S.add(bar);
  for(let z=-70;z<90;z+=4){const p=new THREE.Mesh(new THREE.BoxGeometry(.12,.75,.12),rm);p.position.set(-7.72,.37,z);S.add(p)}}
-function body(col,len,ht,w){const s=new THREE.Shape(),L=len/2;s.moveTo(-L,.32);s.lineTo(-L,ht*.55);s.quadraticCurveTo(-L+.05,ht*.66,-L+.55,ht*.68);s.lineTo(-L*.42,ht*.72);s.quadraticCurveTo(-L*.18,ht*1.02,L*.05,ht);s.lineTo(L*.38,ht*.98);s.quadraticCurveTo(L*.62,ht*.72,L*.78,ht*.66);s.lineTo(L-.08,ht*.58);s.quadraticCurveTo(L+.02,ht*.5,L,.32);s.lineTo(-L,.32);
+function body(col,len,ht,w){const s=new THREE.Shape(),L=len/2;s.moveTo(-L,.32);s.lineTo(-L,ht*.55);s.quadraticCurveTo(-L+.05,ht*.66,-L+.55,ht*.68);s.lineTo(-L*.42,ht*.72);s.quadraticCurveTo(-L*.18,ht*1.02,L*.05,ht);s.lineTo(.45,ht*.98);s.quadraticCurveTo(.75,ht*.8,.95,.97);s.lineTo(.97,.7);s.lineTo(L-.08,.7);s.quadraticCurveTo(L+.02,.6,L,.32);s.lineTo(-L,.32);
  const g=new THREE.ExtrudeGeometry(s,{depth:w-.24,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:4,curveSegments:16});g.translate(0,0,-(w-.24)/2);return new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:col,metalness:.55,roughness:.28,clearcoat:1,clearcoatRoughness:.08}))}
-function glass(len,ht,w){const s=new THREE.Shape(),L=len/2;s.moveTo(-L*.36,ht*.74);s.quadraticCurveTo(-L*.15,ht*.97,L*.04,ht*.955);s.lineTo(L*.35,ht*.94);s.quadraticCurveTo(L*.55,ht*.76,L*.66,ht*.71);s.lineTo(-L*.36,ht*.74);
+function glass(len,ht,w){const s=new THREE.Shape(),L=len/2;s.moveTo(-L*.36,ht*.74);s.quadraticCurveTo(-L*.15,ht*.97,L*.04,ht*.955);s.lineTo(.43,ht*.94);s.quadraticCurveTo(.72,ht*.78,.92,.99);s.lineTo(-L*.36,ht*.74);
  const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});g.translate(0,0,-w/2);return new THREE.Mesh(g,M(0x0a0e16,{metalness:.9,roughness:.08}))}
 function wheel(){const g=new THREE.Group();const t=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.26,24),M(0x0c0c0c,{roughness:.9}));t.rotation.x=Math.PI/2;g.add(t);
  const r=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.27,16),M(0xb8bcc4,{metalness:1,roughness:.25}));r.rotation.x=Math.PI/2;g.add(r);return g}
 const CARCOL=new THREE.Color(SC.car?.color||'#c0262a').getHex();
 const car=new THREE.Group();{const len=4.3,ht=1.45,w=1.8;const b=body(CARCOL,len,ht,w);b.castShadow=true;car.add(b);car.add(glass(len,ht,w+.02));
  car.wheels=[];for(const[x,z]of[[1.35,.86],[1.35,-.86],[-1.35,.86],[-1.35,-.86]]){const wh=wheel();wh.position.set(x,.36,z);car.add(wh);car.wheels.push(wh)}
- car.hood=new THREE.Group();{const hs=new THREE.Shape();hs.moveTo(-.52,-.8);hs.lineTo(.42,-.74);hs.quadraticCurveTo(.56,-.72,.56,-.55);hs.lineTo(.56,.55);hs.quadraticCurveTo(.56,.72,.42,.74);hs.lineTo(-.52,.8);hs.lineTo(-.52,-.8);const hg=new THREE.ExtrudeGeometry(hs,{depth:.04,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:3});hg.rotateX(Math.PI/2);const hd=new THREE.Mesh(hg,new THREE.MeshPhysicalMaterial({color:CARCOL,metalness:.55,roughness:.28,clearcoat:1,clearcoatRoughness:.08}));hd.position.set(.55,.03,0);car.hood.add(hd);const un=new THREE.Mesh(new THREE.BoxGeometry(1.0,.01,1.5),M(0x202328,{roughness:.8}));un.position.set(.55,-.005,0);car.hood.add(un)}{const eb=new THREE.Mesh(new THREE.BoxGeometry(.9,.25,1.4),M(0x2a2e35,{metalness:.4,roughness:.6}));eb.position.set(1.5,.86,0);car.add(eb);const cv2=new THREE.Mesh(new THREE.BoxGeometry(.5,.1,.6),M(0x111316,{roughness:.5}));cv2.position.set(1.45,1.02,-.25);car.add(cv2);const bt=new THREE.Mesh(new THREE.BoxGeometry(.3,.22,.42),M(0x0d0d0f,{roughness:.5}));bt.position.set(1.6,1.04,.42);car.add(bt);for(const[z,c]of[[.3,0xd11a1a],[.54,0x111111]]){const tm=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.06,10),M(c,{roughness:.4}));tm.position.set(1.6,1.18,z);car.add(tm)}}car.hood.position.set(.95,1.0,0);car.add(car.hood);
+ car.hood=new THREE.Group();{const hs=new THREE.Shape();hs.moveTo(-.52,-.8);hs.lineTo(.42,-.74);hs.quadraticCurveTo(.56,-.72,.56,-.55);hs.lineTo(.56,.55);hs.quadraticCurveTo(.56,.72,.42,.74);hs.lineTo(-.52,.8);hs.lineTo(-.52,-.8);const hg=new THREE.ExtrudeGeometry(hs,{depth:.04,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:3});hg.rotateX(Math.PI/2);const hd=new THREE.Mesh(hg,new THREE.MeshPhysicalMaterial({color:CARCOL,metalness:.55,roughness:.28,clearcoat:1,clearcoatRoughness:.08}));hd.position.set(.55,.03,0);car.hood.add(hd);const un=new THREE.Mesh(new THREE.BoxGeometry(1.0,.01,1.5),M(0x202328,{roughness:.8}));un.position.set(.55,-.005,0);car.hood.add(un)}{// compartiment moteur : ailes et nez autour, tout reste sous le capot fermé (y<.95)
+  const paint=new THREE.MeshPhysicalMaterial({color:CARCOL,metalness:.55,roughness:.28,clearcoat:1,clearcoatRoughness:.08});
+  for(const z of[.81,-.81]){const f=new THREE.Mesh(new THREE.BoxGeometry(1.12,.2,.14),paint);f.position.set(1.52,.845,z);f.castShadow=true;car.add(f)}
+  const nose=new THREE.Mesh(new THREE.BoxGeometry(.12,.18,1.62),paint);nose.position.set(2.04,.84,0);car.add(nose);
+  const blk=M(0x0b0c0e,{roughness:.7}),gun=M(0x2b2f36,{metalness:.6,roughness:.45}),rub=M(0x050506,{roughness:.9});
+  const tub=new THREE.Mesh(new THREE.BoxGeometry(1.06,.03,1.48),blk);tub.position.set(1.5,.8,0);car.add(tub);
+  const blkE=new THREE.Mesh(new THREE.BoxGeometry(.6,.1,.82),gun);blkE.position.set(1.4,.86,-.12);car.add(blkE);
+  const cov=new THREE.Mesh(new THREE.BoxGeometry(.5,.035,.76),M(0x111317,{metalness:.3,roughness:.35}));cov.position.set(1.4,.928,-.12);car.add(cov);
+  for(let k=-2;k<=2;k++){const rib=new THREE.Mesh(new THREE.BoxGeometry(.44,.008,.028),M(0x3a3f47,{metalness:.7,roughness:.3}));rib.position.set(1.4,.948,-.12+k*.13);car.add(rib)}
+  const oil=new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,.02,14),M(0xf2c200,{roughness:.4}));oil.position.set(1.28,.948,-.36);car.add(oil);
+  const intk=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.44,14),rub);intk.rotation.z=Math.PI/2;intk.position.set(1.1,.87,-.12);car.add(intk);
+  const filt=new THREE.Mesh(new THREE.BoxGeometry(.3,.1,.3),M(0x1a1c20,{roughness:.6}));filt.position.set(1.16,.86,-.55);car.add(filt);
+  const res=new THREE.Mesh(new THREE.BoxGeometry(.15,.1,.15),M(0xd8dde2,{roughness:.3,transparent:true,opacity:.9}));res.position.set(1.83,.86,-.55);car.add(res);
+  const rcap=new THREE.Mesh(new THREE.CylinderGeometry(.032,.032,.025,12),M(0x1d4ed8,{roughness:.4}));rcap.position.set(1.83,.922,-.55);car.add(rcap);
+  const hose=new THREE.Mesh(new THREE.TorusGeometry(.1,.022,8,16,Math.PI),rub);hose.rotation.y=Math.PI/2;hose.position.set(1.78,.82,-.12);car.add(hose);
+  const rad=new THREE.Mesh(new THREE.BoxGeometry(.05,.11,1.3),M(0x1c1f24,{metalness:.5,roughness:.5}));rad.position.set(1.97,.865,0);car.add(rad);
+  const bt=new THREE.Mesh(new THREE.BoxGeometry(.26,.11,.32),M(0x101113,{roughness:.5}));bt.position.set(1.62,.865,.48);car.add(bt);
+  const lab=new THREE.Mesh(new THREE.BoxGeometry(.265,.025,.2),M(0x3a3f47,{roughness:.5}));lab.position.set(1.62,.85,.48);car.add(lab);
+  for(const[z,c]of[[.38,0xd11a1a],[.58,0x111111]]){const tm=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.03,10),M(c,{roughness:.4}));tm.position.set(1.62,.935,z);car.add(tm)}
+  // détails réalistes : calandre, plaques vierges, disques de frein
+  const gr=new THREE.Mesh(new THREE.BoxGeometry(.04,.16,1.0),M(0x0c0d10,{metalness:.5,roughness:.4}));gr.position.set(2.26,.64,0);car.add(gr);
+  for(let k=0;k<4;k++){const sl=new THREE.Mesh(new THREE.BoxGeometry(.045,.012,.98),M(0x3a3f47,{metalness:.8,roughness:.3}));sl.position.set(2.27,.585+k*.04,0);car.add(sl)}
+  for(const[x,y,r]of[[2.25,.46,0],[-2.25,.6,Math.PI]]){const pl=new THREE.Mesh(new THREE.BoxGeometry(.02,.11,.52),M(0xf4f4f0,{roughness:.4}));pl.position.set(x,y,0);car.add(pl);const eu=new THREE.Mesh(new THREE.BoxGeometry(.022,.11,.05),M(0x1e3a8a,{roughness:.4}));eu.position.set(x,y,x>0?.235:-.235);car.add(eu)}
+  car.wheels.forEach(wh=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.03,24),M(0x6b7078,{metalness:.9,roughness:.35}));d.rotation.x=Math.PI/2;d.position.z=wh.position.z>0?-.06:.06;wh.add(d);const cl=new THREE.Mesh(new THREE.BoxGeometry(.1,.12,.06),M(0xc0262a,{roughness:.4}));cl.position.set(.12,.08,wh.position.z>0?-.08:.08);wh.add(cl)});}car.hood.position.set(.96,.95,0);car.add(car.hood);
  car.haz=[];for(const[x,z,c]of[[2.2,.7,0xffa21a],[2.2,-.7,0xffa21a],[-2.2,.68,0xff7a00],[-2.2,-.68,0xff7a00]]){const m=new THREE.Mesh(new THREE.BoxGeometry(.1,.14,.34),M(0x331a00,{emissive:c,emissiveIntensity:0}));m.position.set(x,.82,z);car.add(m);car.haz.push(m)}
  for(const z of[.62,-.62]){const t=new THREE.Mesh(new THREE.BoxGeometry(.08,.12,.42),M(0x330000,{emissive:0xff1010,emissiveIntensity:1.2}));t.position.set(-2.2,.92,z);car.add(t)}
  for(const z of[.6,-.6]){const h=new THREE.Mesh(new THREE.BoxGeometry(.08,.14,.4),M(0xffffff,{emissive:0xfff4dc,emissiveIntensity:NIGHT?2:.4}));h.position.set(2.2,.8,z);car.add(h)}
@@ -114,6 +137,7 @@ const CAMS={hook_close:[[-1.4,.95,-6.6],[-2.1,.9,-5.4],[-4.2,.8,-2.2],[-4.2,.8,-
  tire_close:[[.4,.85,-6.2],[-.9,.7,-4.6],[-3.8,.4,-1.4],[-3.8,.35,-1.3]],
  top_orbit:[[0,9,-6],[-9,9,4],[-4.6,0,0],[-4.6,0,0]],
  arrival:[[-1.4,1.6,-9],[-1.6,1.8,-7.5],[-4.4,1,10],[-4.4,1,5]],
+ engine_top:[[-3.2,2.5,-3.9],[-3.7,2.2,-3.6],[-4.6,.85,-1.5],[-4.6,.85,-1.4]],
  rear_low:[[-2.2,.6,7.5],[-2.8,.7,5.6],[-4.6,.8,0],[-4.6,.9,-.4]]};
 const $=id=>document.getElementById(id);const hood=$('h'),sub=$('sub'),cap=$('cap'),n=$('n'),ct=$('ct'),txt=$('t'),lg=$('lg'),dl=$('dl');
 const SH=[];let acc=0;for(const s of SC.shots){SH.push([acc,acc+s.dur,s]);acc+=s.dur}const DUR=acc;window.DUR=DUR;
