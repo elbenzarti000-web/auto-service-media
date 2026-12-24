@@ -22,7 +22,8 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const SC=await (await fetch(new URLSearchParams(location.search).get('s'))).json();
 const P=Object.assign({hood:false,smoke:false,hazard:true,triangle:false,rail:true,flat:false,arrive:'tow',arrive_at:null},SC.props||{});
-const NIGHT=SC.env?.night!==false,RAIN=!!SC.env?.rain;
+const NIGHT=SC.env?.night!==false,RAIN=!!SC.env?.rain,PLACE=SC.env?.place||'route';
+if(PLACE!=='route')P.rail=false;
 const W=1080,H=1920;
 const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.setPixelRatio(1);
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=NIGHT?1.05:.95;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
@@ -36,18 +37,76 @@ const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c},o));
 const road=new THREE.Mesh(new THREE.PlaneGeometry(14,400),M(NIGHT?0x17191e:0x3a3d44,{roughness:RAIN?.42:.85,metalness:RAIN?.25:0}));road.rotation.x=-Math.PI/2;road.receiveShadow=true;S.add(road);
 const grass=new THREE.Mesh(new THREE.PlaneGeometry(400,400),M(NIGHT?0x0d1a10:0x4f7a3a,{roughness:1}));grass.rotation.x=-Math.PI/2;grass.position.y=-.02;grass.receiveShadow=true;S.add(grass);
 const lineM=M(0xdedede,{roughness:.6,emissive:NIGHT?0x222222:0});
-for(let z=-190;z<190;z+=8){const d=new THREE.Mesh(new THREE.PlaneGeometry(.18,3.6),lineM);d.rotation.x=-Math.PI/2;d.position.set(0,.01,z);S.add(d)}
-for(const x of[-6.6,6.6]){const l=new THREE.Mesh(new THREE.PlaneGeometry(.16,400),lineM);l.rotation.x=-Math.PI/2;l.position.set(x,.01,0);S.add(l)}
+if(PLACE!=='parking')for(let z=-190;z<190;z+=8){const d=new THREE.Mesh(new THREE.PlaneGeometry(.18,3.6),lineM);d.rotation.x=-Math.PI/2;d.position.set(0,.01,z);S.add(d)}
+if(PLACE!=='parking')for(const x of[-6.6,6.6]){const l=new THREE.Mesh(new THREE.PlaneGeometry(.16,400),lineM);l.rotation.x=-Math.PI/2;l.position.set(x,.01,0);S.add(l)}
 for(let z=-116;z<60;z+=28){const g=new THREE.Group();const pm=M(0x2b2f36,{metalness:.6,roughness:.4});const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,7.5,10),pm);pole.position.y=3.75;g.add(pole);
  const arm=new THREE.Mesh(new THREE.BoxGeometry(1.8,.1,.12),pm);arm.position.set(-.9,7.45,0);g.add(arm);
  const lamp=new THREE.Mesh(new THREE.BoxGeometry(.7,.12,.3),M(0xffd9a0,{emissive:0xffc070,emissiveIntensity:NIGHT?3:0}));lamp.position.set(-1.7,7.35,0);g.add(lamp);
  if(NIGHT){const sp=new THREE.SpotLight(0xffc27a,150,30,.8,.6,1.3);sp.position.set(-1.7,7.3,0);sp.target.position.set(-2.4,0,0);g.add(sp,sp.target);if(z===-4){sp.castShadow=true;sp.shadow.mapSize.set(2048,2048)}}
  g.rotation.y=Math.PI;g.position.set(-8.6,0,z);S.add(g)}
 const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
-for(let i=0;i<90;i++){const x=(rnd()<.5?-1:1)*(10+rnd()*40),z=-170+rnd()*230,h=3+rnd()*5;const t=new THREE.Mesh(new THREE.ConeGeometry(h*.32,h,8),M(NIGHT?0x0b2214:0x2f5a2a,{roughness:1}));t.position.set(x,h/2+.8,z);t.castShadow=!NIGHT;S.add(t);
+for(let i=0;i<({route:90,maison:30,parking:20,ville:0}[PLACE]??90);i++){const x=(rnd()<.5?-1:1)*(PLACE==='route'?10:28)+(rnd()<.5?-1:1)*rnd()*30,z=-170+rnd()*230,h=3+rnd()*5;const t=new THREE.Mesh(new THREE.ConeGeometry(h*.32,h,8),M(NIGHT?0x0b2214:0x2f5a2a,{roughness:1}));t.position.set(x,h/2+.8,z);t.castShadow=!NIGHT;S.add(t);
  const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.9,6),M(0x3a2a1c));tr.position.set(x,.45,z);S.add(tr)}
 if(P.rail){const rm=M(0x9aa3ad,{metalness:.8,roughness:.35});const bar=new THREE.Mesh(new THREE.BoxGeometry(.06,.32,160),rm);bar.position.set(-7.6,.62,10);S.add(bar);
  for(let z=-70;z<90;z+=4){const p=new THREE.Mesh(new THREE.BoxGeometry(.12,.75,.12),rm);p.position.set(-7.72,.37,z);S.add(p)}}
+// ---- lieux : route (défaut), ville, parking, maison ----
+const winM=M(0x1a2130,{emissive:0xffd08a,emissiveIntensity:NIGHT?1.6:0,roughness:.3,metalness:.4});
+function building(x,z,w,d,h,col){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(col,{roughness:.9}));b.position.y=h/2;b.castShadow=!NIGHT;b.receiveShadow=true;g.add(b);
+ const face=x<0?w/2+.02:-w/2-.02;for(let y=1.6;y<h-.8;y+=2.6)for(let k=-d/2+1.2;k<d/2-.8;k+=2.2){const wi=new THREE.Mesh(new THREE.BoxGeometry(.05,1.3,1.1),(rnd()<.55)?winM:M(0x10151f,{roughness:.2,metalness:.6}));wi.position.set(face,y,k);g.add(wi)}
+ g.position.set(x,0,z);S.add(g)}
+function sidewalk(x){const sw=new THREE.Mesh(new THREE.BoxGeometry(3.2,.16,400),M(0x9a9a94,{roughness:.95}));sw.position.set(x,.08,0);sw.receiveShadow=true;S.add(sw)}
+if(PLACE==='ville'){sidewalk(-8.6);sidewalk(8.6);const cols=[0xc9b79c,0xb5a28a,0xd8d2c4,0x9e8f7a,0xc4a484,0xe2dccd];
+ for(const side of[-1,1])for(let z=-120;z<60;z+=9+rnd()*3)building(side*(14+rnd()*1.5),z,7,8+rnd()*1.5,8+rnd()*12,cols[Math.floor(rnd()*cols.length)])}
+if(PLACE==='maison'){sidewalk(-8.6);const lawn=new THREE.Mesh(new THREE.PlaneGeometry(14,30),M(NIGHT?0x10200f:0x5b8a3c,{roughness:1}));lawn.rotation.x=-Math.PI/2;lawn.position.set(-17,.01,-2);S.add(lawn);
+ const h=new THREE.Group();const wall=new THREE.Mesh(new THREE.BoxGeometry(8,5,12),M(0xeee6d8,{roughness:.9}));wall.position.y=2.5;wall.castShadow=!NIGHT;h.add(wall);
+ const roof=new THREE.Mesh(new THREE.CylinderGeometry(.01,5.4,3,4,1),M(0x8a3b2a,{roughness:.8}));roof.rotation.y=Math.PI/4;roof.scale.set(1,1,1.6);roof.position.y=6.5;h.add(roof);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.08,2.2,1.1),M(0x5a3a22,{roughness:.6}));door.position.set(4.02,1.1,1.5);h.add(door);
+ const gar=new THREE.Mesh(new THREE.BoxGeometry(.08,2.4,3),M(0xd5d5d0,{roughness:.5,metalness:.3}));gar.position.set(4.02,1.2,-3.2);h.add(gar);
+ for(const z of[4,-.6])for(const y of[1.6,3.9]){const wi=new THREE.Mesh(new THREE.BoxGeometry(.06,1.1,1.3),winM);wi.position.set(4.03,y,z);h.add(wi)}
+ h.position.set(-18,0,-2);S.add(h);
+ for(let z=-14;z<11;z+=1.2){if(z>-6&&z<-0.5)continue;const hg=new THREE.Mesh(new THREE.BoxGeometry(.7,1.1,1.25),M(NIGHT?0x0c1f10:0x2f5f2a,{roughness:1}));hg.position.set(-10.6,.55,z);S.add(hg)}
+ const drive=new THREE.Mesh(new THREE.PlaneGeometry(4.5,4),M(0xb8b4aa,{roughness:.9}));drive.rotation.x=-Math.PI/2;drive.position.set(-12.2,.02,-3.2);S.add(drive)}
+if(PLACE==='parking'){road.material.color.set(NIGHT?0x1b1d22:0x45484f);road.scale.x=4;
+ const pl=M(0xe8e8e8,{roughness:.6,emissive:NIGHT?0x202020:0});
+ for(const xr of[-9.6,1.2])for(let z=-60;z<40;z+=2.8){const l=new THREE.Mesh(new THREE.PlaneGeometry(5,.12),pl);l.rotation.x=-Math.PI/2;l.position.set(xr,.012,z);S.add(l)}
+ const store=new THREE.Mesh(new THREE.BoxGeometry(10,7,70),M(0xd9d6cf,{roughness:.9}));store.position.set(-26,3.5,-10);store.castShadow=!NIGHT;S.add(store);
+ const cv=document.createElement('canvas');cv.width=1024;cv.height=160;{const x=cv.getContext('2d');x.fillStyle='#1f2937';x.fillRect(0,0,1024,160);x.fillStyle='#fff';x.font='900 110px system-ui,sans-serif';x.textAlign='center';x.fillText('MAGASIN',512,122)}
+ const st=new THREE.CanvasTexture(cv);st.colorSpace=THREE.SRGBColorSpace;const sg=new THREE.Mesh(new THREE.PlaneGeometry(14,2.2),M(0xffffff,{map:st,emissive:0xffffff,emissiveMap:st,emissiveIntensity:NIGHT?1:.15}));sg.rotation.y=Math.PI/2;sg.position.set(-20.95,5.6,-6);S.add(sg)}
+// ---- personnages 3D (conducteur, mécano, passants) ----
+function person(o){const g=new THREE.Group(),sk=M(o.skin,{roughness:.7}),sh=M(o.shirt,{roughness:.85}),pa=M(o.pants,{roughness:.9}),sho=M(0x1a1a1a,{roughness:.6});
+ const leg=(z)=>{const p=new THREE.Group();const l=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.62,4,10),pa);l.position.y=-.4;p.add(l);const f=new THREE.Mesh(new THREE.BoxGeometry(.13,.08,.27),sho);f.position.set(0,-.82,.05);p.add(f);p.position.set(0,.9,z);g.add(p);return p};
+ g.legs=[leg(-.11),leg(.11)];g.legs.forEach(l=>l.rotation.order='YXZ');
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.42,4,12),sh);torso.scale.set(1,1,.7);torso.position.y=1.22;torso.castShadow=true;g.add(torso);
+ const arm=(z)=>{const p=new THREE.Group();const a=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.5,4,10),sh);a.position.y=-.3;p.add(a);const hd=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),sk);hd.position.y=-.62;p.add(hd);p.position.set(0,1.46,z);g.add(p);return p};
+ g.arms=[arm(-.27),arm(.27)];
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),sk);head.scale.set(.95,1.1,1);head.position.y=1.77;head.castShadow=true;g.add(head);g.head=head;
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.148,16,10,0,Math.PI*2,0,Math.PI/2),M(o.hair,{roughness:.9}));hair.position.y=1.81;hair.rotation.z=.35;g.add(hair);
+ if(o.cap){const c=new THREE.Mesh(new THREE.CylinderGeometry(.155,.155,.08,16),M(o.cap));c.position.y=1.9;g.add(c);const v=new THREE.Mesh(new THREE.BoxGeometry(.04,.02,.22),M(o.cap));v.position.set(.17,1.87,0);g.add(v)}
+ // visage : yeux (blanc + pupille), sourcils, nez, oreilles, bouche qui change selon l'humeur
+ const face=new THREE.Group();face.position.y=1.77;g.add(face);g.face=face;g.brows=[];
+ for(const z of[-.05,.05]){const w=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),M(0xf6f4ef,{roughness:.3}));w.scale.set(.5,1,1.15);w.position.set(.122,.035,z);face.add(w);
+  const pu=new THREE.Mesh(new THREE.SphereGeometry(.013,8,6),M(0x1b120c,{roughness:.2}));pu.position.set(.134,.035,z);face.add(pu);
+  const br=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,.05),M(o.hair,{roughness:.9}));br.position.set(.128,.075,z);face.add(br);g.brows.push(br);
+  const ear=new THREE.Mesh(new THREE.SphereGeometry(.032,8,8),sk);ear.scale.set(.6,1,.5);ear.position.set(0,.0,z*2.85);face.add(ear)}
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.022,.06,8),sk);nose.rotation.z=-Math.PI/2;nose.position.set(.15,-.005,0);face.add(nose);
+ const lipM=M(0x7a3b33,{roughness:.6});g.mouth={};
+ for(const[k,rx]of[['smile',Math.PI],['frown',0]]){const m=new THREE.Mesh(new THREE.TorusGeometry(.03,.007,6,14,Math.PI),lipM);m.rotation.set(rx,Math.PI/2,0);m.position.set(.13,k==='smile'?-.045:-.068,0);face.add(m);g.mouth[k]=m}
+ {const m=new THREE.Mesh(new THREE.BoxGeometry(.008,.008,.05),lipM);m.position.set(.132,-.055,0);face.add(m);g.mouth.neutral=m}
+ {const m=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),M(0x3a1a16,{roughness:.6}));m.scale.set(.4,1.1,1);m.position.set(.13,-.058,0);face.add(m);g.mouth.oh=m}
+ g.setMood=md=>{for(const k in g.mouth)g.mouth[k].visible=(k===({worried:'frown',happy:'smile',surprised:'oh'}[md]||'neutral'));
+  const tilt={worried:-.45,happy:.12,surprised:-.2}[md]||0;g.brows[0].rotation.x=tilt;g.brows[1].rotation.x=-tilt;g.brows.forEach(b=>b.position.y=md==='surprised'?.088:.075)};g.setMood('neutral');
+ if(o.vest){const v=new THREE.Mesh(new THREE.CapsuleGeometry(.205,.3,4,12),M(0xd8f000,{emissive:0x5a6600,emissiveIntensity:NIGHT?.6:0,roughness:.6}));v.scale.set(1.02,1,.73);v.position.y=1.26;g.add(v)}
+ if(o.stripe){const st=new THREE.Mesh(new THREE.BoxGeometry(.3,.05,.42),M(0xF97316));st.position.y=1.12;g.add(st)}
+ S.add(g);return g}
+// pose : marche (phase) ou immobile ; facing = angle vers lequel la personne regarde (0 = +x)
+function pose(p,x,z,face,walk,ph){p.position.set(x,0,z);p.rotation.y=-face;const a=walk?Math.sin(ph)*.55:0;p.legs[0].rotation.z=a;p.legs[1].rotation.z=-a;
+ if(!p.phone){p.arms[0].rotation.z=-a*.8;p.arms[1].rotation.z=a*.8}p.position.y=walk?Math.abs(Math.cos(ph))*.03:0}
+const PEOPLE=SC.props?.people||['conducteur',...(P.arrive==='van'?['mecano']:[]),...(PLACE!=='route'?['passants']:[])];
+const driver=PEOPLE.includes('conducteur')?person({skin:0xc68f6a,shirt:0x2f3a4a,pants:0x2b2b30,hair:0x1c1410,vest:!!P.triangle||P.rail&&NIGHT}):null;
+if(driver){driver.phone=true;driver.arms[1].rotation.set(0,0,-2.4);const ph=new THREE.Mesh(new THREE.BoxGeometry(.02,.15,.08),M(0x111111,{emissive:0x335577,emissiveIntensity:.6}));ph.position.set(0,-.62,0);driver.arms[1].add(ph)}
+const meca=PEOPLE.includes('mecano')?person({skin:0x8d5a3b,shirt:0x1e3a5f,pants:0x1e3a5f,hair:0x0d0b09,cap:0xF97316,stripe:true}):null;
+if(meca){const tb=new THREE.Mesh(new THREE.BoxGeometry(.45,.24,.22),M(0xc81e1e,{metalness:.4,roughness:.4}));tb.position.set(0,-.72,0);meca.arms[1].add(tb);meca.tb=tb}
+const walkers=PEOPLE.includes('passants')?[[0x7a2e3a,-9.1,1.3,0],[0x3f6b4a,9.0,-1.1,40],[0xd2b48c,-8.3,1.0,90]].map(([c,x,v,o],i)=>({p:person({skin:[0xf1c9a5,0x7b4b2a,0xd9a577][i],shirt:c,pants:0x22303f,hair:[0x6b4a2b,0x111111,0x3b2a1a][i]}),x,v,o})):[];
 function body(col,len,ht,w){const s=new THREE.Shape(),L=len/2;s.moveTo(-L,.32);s.lineTo(-L,ht*.55);s.quadraticCurveTo(-L+.05,ht*.66,-L+.55,ht*.68);s.lineTo(-L*.42,ht*.72);s.quadraticCurveTo(-L*.18,ht*1.02,L*.05,ht);s.lineTo(.45,ht*.98);s.quadraticCurveTo(.75,ht*.8,.95,.97);s.lineTo(.97,.7);s.lineTo(L-.08,.7);s.quadraticCurveTo(L+.02,.6,L,.32);s.lineTo(-L,.32);
  const g=new THREE.ExtrudeGeometry(s,{depth:w-.24,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:4,curveSegments:16});g.translate(0,0,-(w-.24)/2);return new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:col,metalness:.55,roughness:.28,clearcoat:1,clearcoatRoughness:.08}))}
 function glass(len,ht,w){const s=new THREE.Shape(),L=len/2;s.moveTo(-L*.36,ht*.74);s.quadraticCurveTo(-L*.15,ht*.97,L*.04,ht*.955);s.lineTo(.43,ht*.94);s.quadraticCurveTo(.72,ht*.78,.92,.99);s.lineTo(-L*.36,ht*.74);
@@ -92,6 +151,11 @@ const car=new THREE.Group();{const len=4.3,ht=1.45,w=1.8;const b=body(CARCOL,len
  car.wheels.forEach(wh=>{for(let k=0;k<5;k++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.05,.36,.28),M(0x8c9199,{metalness:1,roughness:.3}));sp.rotation.z=k*Math.PI/5;wh.add(sp)}});
  const hzL=new THREE.PointLight(0xff8a10,0,9,1.6);hzL.position.set(0,1.2,0);car.add(hzL);car.hzL=hzL}
 car.rotation.y=Math.PI/2+.06;car.position.set(-4.6,0,0);S.add(car);
+// voitures garées (parking, ville, maison) : copies de la voiture, autres couleurs, capot fermé, sans clignotants
+function parked(x,z,ry,col){const c=car.clone(true);c.traverse(o=>{if(o.isMesh&&o.material.color&&o.material.color.getHex()===CARCOL){o.material=o.material.clone();o.material.color.set(col)}if(o.isLight)o.visible=false});c.children.forEach(o=>{if(o===c.hood)o.rotation.z=0});c.rotation.set(0,ry,0);c.position.set(x,0,z);S.add(c)}
+{const pal=[0xe5e7eb,0x111827,0x9ca3af,0x7f1d1d,0x14532d,0xf5f5f4,0x1e3a8a];let k=0;
+ if(PLACE==='parking'){for(let z=-40;z<30;z+=2.8){if(z>-8&&z<4)continue;if(rnd()<.8)parked(-9.6,z,0,pal[k++%7]);if(rnd()<.7)parked(1.2,z+1.4,Math.PI,pal[k++%7])}}
+ if(PLACE==='ville'||PLACE==='maison'){for(let z=-60;z<40;z+=6.5){if(z>-10&&z<6)continue;if(rnd()<.7)parked(-4.6,z,Math.PI/2,pal[k++%7])}}}
 if(P.flat){const fw=car.wheels[0];fw.scale.set(1,.62,1.25);fw.position.y=.24;car.rotation.z=-.035;car.position.y=-.04}
 if(P.triangle){const tri=new THREE.Mesh(new THREE.TorusGeometry(.42,.07,6,3),M(0x400000,{emissive:0xff2a1a,emissiveIntensity:NIGHT?2.2:.6}));tri.rotation.z=Math.PI/2;tri.position.set(-4.4,.5,30);S.add(tri);
  const st=new THREE.Mesh(new THREE.BoxGeometry(.7,.04,.12),M(0x222222));st.position.set(-4.4,.03,30);S.add(st)}
@@ -138,6 +202,7 @@ const CAMS={hook_close:[[-1.4,.95,-6.6],[-2.1,.9,-5.4],[-4.2,.8,-2.2],[-4.2,.8,-
  top_orbit:[[0,9,-6],[-9,9,4],[-4.6,0,0],[-4.6,0,0]],
  arrival:[[-1.4,1.6,-9],[-1.6,1.8,-7.5],[-4.4,1,10],[-4.4,1,5]],
  engine_top:[[-3.2,2.5,-3.9],[-3.7,2.2,-3.6],[-4.6,.85,-1.5],[-4.6,.85,-1.4]],
+ driver_face:[[-5.45,1.78,-2.15],[-5.6,1.77,-2.3],[-6.35,1.74,-2.87],[-6.35,1.75,-2.87]],
  rear_low:[[-2.2,.6,7.5],[-2.8,.7,5.6],[-4.6,.8,0],[-4.6,.9,-.4]]};
 const $=id=>document.getElementById(id);const hood=$('h'),sub=$('sub'),cap=$('cap'),n=$('n'),ct=$('ct'),txt=$('t'),lg=$('lg'),dl=$('dl');
 const SH=[];let acc=0;for(const s of SC.shots){SH.push([acc,acc+s.dur,s]);acc+=s.dur}const DUR=acc;window.DUR=DUR;
@@ -148,6 +213,13 @@ window.render=function(t){
  const blink=P.hazard&&(Math.floor(t*3)%2)?1:0;car.haz.forEach(m=>m.material.emissiveIntensity=blink*(NIGHT?5:3));car.hzL.intensity=blink*(NIGHT?7:2);car.hood.rotation.z=P.hood?.95:0;
  if(veh.visible){const k=E((t-P.arrive_at)/4),tz=lerp(95,P.arrive==='van'?8.4:9.2,k);veh.position.set(lerp(-2.0,-4.3,E((k-.6)/.4)),0,tz);
   const bp=t*9,on=t>P.arrive_at-.5?1:0;veh.bar.forEach((b,i)=>b.material.emissiveIntensity=(Math.sin(bp+i*2.1)>.2?6:0)*on);veh.beacon.intensity=(Math.sin(bp)>.2?(NIGHT?22:6):NIGHT?4:1)*on}
+ if(driver){const lean=P.hood?Math.sin(t*1.3)*.08:0;if(P.hood&&t%6>3.2&&(P.arrive_at==null||t<P.arrive_at+8.4)){driver.phone=false;pose(driver,-4.1,-3.55,Math.PI/2*-1+0.0,false,0);driver.arms[1].rotation.set(0,0,-.3);driver.arms[0].rotation.z=-.9+lean;driver.rotation.y=Math.PI/2;driver.head.rotation.z=-.3}
+  else{driver.phone=true;pose(driver,P.hood?-6.4:-6.7,P.hood?-2.9:-1.0,0,false,0);driver.rotation.y=P.hood?-.6:0;driver.arms[1].rotation.set(0,0,-2.4);driver.arms[0].rotation.z=Math.sin(t*2.1)*.25+(t%5<1.2?-.9:0);driver.head.rotation.z=Math.sin(t*.9)*.15}}
+ if(meca){const t0=P.arrive==='van'&&P.arrive_at!=null?P.arrive_at+4.2:-99;meca.visible=t>=t0;if(meca.visible){const k=Math.min(1,(t-t0)/4.2),x=lerp(-2.4,-3.3,k),z=lerp(7.2,-2.9,k),walk=k<1;
+  pose(meca,x,z,walk?Math.atan2(-(-2.9-7.2),-3.3+2.4)*0+Math.PI/2*-1:Math.PI,walk,t*7);meca.rotation.y=walk?Math.PI:Math.PI/2+.9;if(!walk){meca.arms[0].rotation.z=-1.1+Math.sin(t*3)*.15;meca.tb.position.y=-.72}}}
+ {const tArr=P.arrive_at!=null?P.arrive_at+4.2+4.2:99;if(driver)driver.setMood(t<tArr-4.2?'worried':t<tArr?'surprised':'happy');if(meca)meca.setMood('happy');
+  if(driver&&t<tArr-4.2&&!driver.phone)driver.head.rotation.z=-.3;if(driver&&t>=tArr){driver.phone=true;driver.arms[0].rotation.z=Math.sin(t*4)*.2-.2}}
+ walkers.forEach(w=>{const z=((w.o+t*w.v)%80+80)%80-50;pose(w.p,w.x,z,0,true,t*6+w.o);w.p.rotation.y=w.v>0?0:Math.PI});
  steam.forEach((s,i)=>{const a=((t*.55+i/steam.length)%1);s.position.set(-4.5+Math.sin(i*7.3+t)*.3+a*.5,1.1+a*1.8,-1.6+Math.cos(i*3.1)*.3-a*.3);const sc=.35+a*1.1;s.scale.set(sc,sc,1);s.material.opacity=Math.sin(a*Math.PI)*(NIGHT?.22:.3)});
  if(RAIN){rs.forEach((r,i)=>{const y=((r[1]-t*14*r[3])%16+16)%16;const o=i*6;rp[o]=r[0];rp[o+1]=y;rp[o+2]=r[2]+C.position.z;rp[o+3]=r[0]+.05;rp[o+4]=y+.55;rp[o+5]=r[2]+C.position.z});rg.attributes.position.needsUpdate=true}
  let si=SH.findIndex(x=>t<x[1]);if(si<0)si=SH.length-1;const [a0,a1,sh]=SH[si];const u=E((t-a0)/(a1-a0)),c=CAMS[sh.cam]||CAMS.side_wide;
