@@ -110,7 +110,7 @@ let T=0;const FACE_Y=1.32,FACE_Z=.235,FACE_K=1.45;
 function fbxPerson(base,o){const m=SU.clone(base);const h=new THREE.Box3().setFromObject(base).getSize(new THREE.Vector3()).y;m.scale.setScalar(1.75/h);
  m.traverse(c=>{if(c.isMesh){c.castShadow=true;c.frustumCulled=false;c.material=(Array.isArray(c.material)?c.material:[c.material]).map(x=>{const k=x.color.clone().convertLinearToSRGB();
   const col=x.name==='Skin'?new THREE.Color(o.skin):x.name==='Face'?new THREE.Color(o.skin):(o.tint&&o.tint[x.name]!=null?new THREE.Color(o.tint[x.name]):new THREE.Color().setRGB(k.r,k.g,k.b,THREE.LinearSRGBColorSpace));
-  return new THREE.MeshStandardMaterial({color:col,roughness:x.name==='Face'?.3:.8,skinning:true})});if(c.material.length===1)c.material=c.material[0]}});
+  return new THREE.MeshStandardMaterial({color:col,roughness:x.name==='Face'?.3:.8,visible:x.name!=='Face'})});if(c.material.length===1)c.material=c.material[0]}});
  const g=new THREE.Group();g.add(m);m.rotation.y=Math.PI/2;g.fbx=true;
  const mix=new THREE.AnimationMixer(m),acts={};base.animations.forEach(c=>{const n=c.name.split('|').pop();const a=mix.clipAction(c,m);a.play();a.setEffectiveWeight(0);acts[n]=a});
  g.apply=t=>{const want=g._walk?(g.walkName||'Walk'):(g.idle||'Idle');for(const n in acts){const a=acts[n],on=n===want;a.setEffectiveWeight(on?1:0);if(on)a.time=(t*(g._walk?1.1:1))%a.getClip().duration}mix.update(0)};
@@ -180,7 +180,7 @@ car.rotation.y=Math.PI/2+.06;car.position.set(-4.6,0,0);S.add(car);
 function parked(x,z,ry,col){const c=car.clone(true);c.traverse(o=>{if(o.isMesh&&o.material.color&&o.material.color.getHex()===CARCOL){o.material=o.material.clone();o.material.color.set(col)}if(o.isLight)o.visible=false});c.children.forEach(o=>{if(o===c.hood)o.rotation.z=0});c.rotation.set(0,ry,0);c.position.set(x,0,z);S.add(c)}
 {const pal=[0xe5e7eb,0x111827,0x9ca3af,0x7f1d1d,0x14532d,0xf5f5f4,0x1e3a8a];let k=0;
  if(PLACE==='parking'){for(let z=-40;z<30;z+=2.8){if(z>-8&&z<4)continue;if(rnd()<.8)parked(-9.6,z,0,pal[k++%7]);if(rnd()<.7)parked(1.2,z+1.4,Math.PI,pal[k++%7])}}
- if(PLACE==='ville'||PLACE==='maison'){for(let z=-60;z<40;z+=6.5){if(z>-10&&z<6)continue;if(rnd()<.7)parked(-4.6,z,Math.PI/2,pal[k++%7])}}}
+ if(PLACE==='ville'||PLACE==='maison'){for(let z=-60;z<90;z+=6.5){if(z>-12&&z<(P.arrive?52:6))continue;/* voie libre pour le véhicule qui arrive */if(rnd()<.7)parked(-4.6,z,Math.PI/2,pal[k++%7])}}}
 if(P.flat){const fw=car.wheels[0];fw.scale.set(1,.62,1.25);fw.position.y=.24;car.rotation.z=-.035;car.position.y=-.04}
 if(P.triangle){const tri=new THREE.Mesh(new THREE.TorusGeometry(.42,.07,6,3),M(0x400000,{emissive:0xff2a1a,emissiveIntensity:NIGHT?2.2:.6}));tri.rotation.z=Math.PI/2;tri.position.set(-4.4,.5,30);S.add(tri);
  const st=new THREE.Mesh(new THREE.BoxGeometry(.7,.04,.12),M(0x222222));st.position.set(-4.4,.03,30);S.add(st)}
@@ -228,9 +228,10 @@ const CAMS={hook_close:[[-1.4,.95,-6.6],[-2.1,.9,-5.4],[-4.2,.8,-2.2],[-4.2,.8,-
  arrival:[[-1.4,1.6,-9],[-1.6,1.8,-7.5],[-4.4,1,10],[-4.4,1,5]],
  engine_top:[[-3.2,2.5,-3.9],[-3.7,2.2,-3.6],[-4.6,.85,-1.5],[-4.6,.85,-1.4]],
  driver_face:[[-5.25,1.55,-1.95],[-5.4,1.52,-2.1],[-6.35,1.42,-2.87],[-6.35,1.43,-2.87]],
- meca_face:[[-5.3,1.55,-3.65],[-5.2,1.52,-3.5],[-4.0,1.42,-2.9],[-4.0,1.43,-2.9]],
+ meca_face:[[-5.3,1.5,-3.1],[-5.2,1.48,-3.0],[-4.0,1.36,-2.9],[-4.0,1.37,-2.9]],
  two_shot:[[-5.2,2.0,-9.6],[-5.2,1.9,-8.8],[-5.2,1.3,-2.9],[-5.2,1.3,-2.9]],
 
+ driver_front:[[-5.05,1.5,-2.75],[-5.15,1.48,-2.85],[-6.38,1.36,-2.9],[-6.38,1.37,-2.9]],
  rear_low:[[-2.2,.6,7.5],[-2.8,.7,5.6],[-4.6,.8,0],[-4.6,.9,-.4]]};
 const $=id=>document.getElementById(id);const hood=$('h'),sub=$('sub'),cap=$('cap'),n=$('n'),ct=$('ct'),txt=$('t'),lg=$('lg'),dl=$('dl');
 const SH=[];let acc=0;for(const s of SC.shots){SH.push([acc,acc+s.dur,s]);acc+=s.dur}const DUR=acc;window.DUR=DUR;
@@ -245,7 +246,7 @@ window.render=function(t){T=t;
   else{driver.phone=true;pose(driver,P.hood?-6.4:-6.7,P.hood?-2.9:-1.0,0,false,0);driver.rotation.y=P.hood?-.6:0;driver.arms[1].rotation.set(0,0,-2.4);driver.arms[0].rotation.z=Math.sin(t*2.1)*.25+(t%5<1.2?-.9:0);driver.head.rotation.z=Math.sin(t*.9)*.15}}
  if(meca){const t0=P.arrive==='van'&&P.arrive_at!=null?P.arrive_at+4.2:-99;meca.visible=t>=t0;if(meca.visible){const k=Math.min(1,(t-t0)/3),x=lerp(-2.4,driver?-4.0:-3.3,k),z=lerp(7.2,-2.9,k),walk=k<1;
   pose(meca,x,z,walk?Math.atan2(-(-2.9-7.2),-3.3+2.4)*0+Math.PI/2*-1:Math.PI,walk,t*7);meca.rotation.y=walk?Math.PI/2:(driver?Math.PI:Math.PI/2+.9);if(!walk){meca.arms[0].rotation.z=-1.1+Math.sin(t*3)*.15;meca.tb.position.y=-.72}}}
- {const tArr=P.arrive_at!=null?P.arrive_at+4.2+3:99;if(driver){const md=t<tArr-3?'worried':t<tArr?'surprised':'happy';driver.setMood(md);if(driver.fbx&&!driver.bend)driver.idle={worried:'Defeat',surprised:'Idle',happy:'Victory'}[md]}if(meca)meca.setMood('happy');
+ {const tArr=P.arrive_at!=null?P.arrive_at+4.2+3:99;if(driver){const md=t<tArr-3?'worried':t<tArr?'surprised':'happy';driver.setMood(md);if(driver.fbx&&!driver.bend)driver.idle={worried:'Defeat',surprised:'Idle',happy:t<tArr+2?'Victory':'Idle'}[md]}if(meca)meca.setMood('happy');
   if(driver&&t<tArr-3&&!driver.phone)driver.head.rotation.z=-.3;if(driver&&t>=tArr){driver.phone=true;driver.rotation.y=0;driver.arms[0].rotation.z=Math.sin(t*4)*.2-.2}}
  {const sp=SH.find(x=>t>=x[0]&&t<x[1])?.[2];const who=sp?.speaker==='conducteur'?driver:sp?.speaker==='mecano'?meca:null;
   if(who&&sp.talk&&t>=sp.talk[0]&&t<sp.talk[0]+sp.talk[1]){const open=Math.sin(t*23)+Math.sin(t*14.3)>.2;if(open){for(const k in who.mouth)who.mouth[k].visible=k==='oh'}who.head.rotation.z=Math.sin(t*5)*.06}}
