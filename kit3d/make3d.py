@@ -93,6 +93,7 @@ def subs_ass(path, placed):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('jour'); ap.add_argument('--script', required=True)
     ap.add_argument('--voice'); ap.add_argument('--name')
+    ap.add_argument('--voix-perso', action='append', default=[], metavar='NOM=FICHIER', help='sketch : une voix par personnage (speaker des plans), ex. conducteur=a.mp3')
     ap.add_argument('--soustitres', action='store_true', help='graver les sous-titres de la voix (désactivé par défaut, choix de BenX du 19/12)'); a = ap.parse_args()
     sc = json.load(open(a.script)); shots = sc['shots']
     assert shots and all(s.get('dur', 0) > 0 for s in shots), 'chaque plan doit avoir une durée'
@@ -101,8 +102,28 @@ def main():
     if not os.path.isdir(os.path.join(K, 'node_modules', 'three')):
         run(['npm', 'install', '--silent', '--no-audit', '--no-fund'], cwd=K)
     old = os.path.join(build, 'script.json'); silent = os.path.join(build, 'muet.mp4')
-    same = os.path.exists(old) and os.path.exists(silent) and open(old).read() == open(a.script).read() and os.path.getmtime(silent) > os.path.getmtime(os.path.join(K, 'engine.html'))
-    shutil.copy(a.script, old)
+    same = os.path.exists(old) and os.path.exists(silent) and os.path.getmtime(silent) > os.path.getmtime(os.path.join(K, 'engine.html'))
+    voices = {'_': a.voice} if a.voice else {}
+    for v in a.voix_perso: n, f = v.split('=', 1); voices[n] = f
+    who = lambda s: (s.get('speaker') or '_') if a.voix_perso else '_'
+    placed = []  # (plan, voix, début dans la vidéo, début et fin dans le fichier)
+    if voices:
+        segs = [None] * len(shots)
+        for nm, f in voices.items():
+            idx = [i for i, s in enumerate(shots) if who(s) == nm]
+            if idx:
+                for i, cut in zip(idx, voice_cuts(f, [shots[i] for i in idx])): segs[i] = (nm, *cut)
+        missing = [i for i, s in enumerate(shots) if s.get('voice') and segs[i] is None]
+        assert not missing, f'pas de voix pour les plans {missing} (speaker sans --voix-perso)'
+        start = 0; nxt = 0.0
+        for i, sh in enumerate(shots):
+            if segs[i] and segs[i][2] - segs[i][1] > 0.05:
+                at = max(start + 0.1, nxt); placed.append((i, segs[i][0], at, segs[i][1], segs[i][2])); nxt = at + (segs[i][2] - segs[i][1]) + 0.1
+                sh['talk'] = [round(at, 3), round(segs[i][2] - segs[i][1], 3)]
+            start += sh['dur']
+    json.dump(sc, open(os.path.join(build, 'script.new.json'), 'w'), ensure_ascii=False)
+    same = same and open(old).read() == open(os.path.join(build, 'script.new.json')).read()
+    os.replace(os.path.join(build, 'script.new.json'), old)
     rel = os.path.relpath(os.path.join(build, 'script.json'), ROOT)
     port = '8766'; srv = subprocess.Popen([sys.executable, '-m', 'http.server', port, '-d', ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
@@ -113,26 +134,25 @@ def main():
         srv.terminate()
     D = sum(s['dur'] for s in shots); mus = os.path.join(build, 'musique.wav'); music(mus, shots, sum(map(ord, sc.get('id', name))) % 97)
     out = os.path.join(dest, 'video.mp4')
-    if a.voice:
-        segs = voice_cuts(a.voice, shots); f = []; lab = []; start = 0; nxt = 0.0; placed = []
-        for i, ((s0, s1), sh) in enumerate(zip(segs, shots)):
-            at = max(start + 0.1, nxt)
-            if s1 - s0 > 0.05:
-                ms = int(at * 1000); f.append(f'[1:a]atrim={s0:.3f}:{s1:.3f},asetpts=PTS-STARTPTS,adelay={ms}|{ms}[v{i}]'); lab.append(f'[v{i}]'); nxt = at + (s1 - s0) + 0.1
-                if sh.get('voice'): placed.append((at, s1 - s0, sh['voice']))
-            start += sh['dur']
+    if voices:
+        names = list(voices); f = []; lab = []; txt = []
+        for i, nm, at, s0, s1 in placed:
+            ms = int(at * 1000); f.append(f'[{1 + names.index(nm)}:a]atrim={s0:.3f}:{s1:.3f},asetpts=PTS-STARTPTS,adelay={ms}|{ms}[v{i}]'); lab.append(f'[v{i}]')
+            if shots[i].get('voice'): txt.append((at, s1 - s0, shots[i]['voice']))
+        nxt = max((at + s1 - s0 for _, _, at, s0, s1 in placed), default=0)
         if nxt > D + 0.2: print(f'attention : la voix déborde de {nxt - D:.1f} s, raccourcis le texte', file=sys.stderr)
+        mi = 1 + len(names)
         f.append(''.join(lab) + f'amix=inputs={len(lab)}:normalize=0,volume=1.6,apad=whole_dur={D}[voice]')
-        f.append('[2:a]lowpass=f=900,lowpass=f=900,volume=0.5[bg]'); f.append('[bg][voice]amix=inputs=2:normalize=0:duration=first,volume=6dB,alimiter=limit=0.95[a]')
-        if a.soustitres: ass = os.path.join(build, 'soustitres.ass'); subs_ass(ass, placed); f.append(f"[0:v]ass={ass}[vo]")
+        f.append(f'[{mi}:a]lowpass=f=900,lowpass=f=900,volume=0.5[bg]'); f.append('[bg][voice]amix=inputs=2:normalize=0:duration=first,volume=6dB,alimiter=limit=0.95[a]')
+        if a.soustitres: ass = os.path.join(build, 'soustitres.ass'); subs_ass(ass, txt); f.append(f"[0:v]ass={ass}[vo]")
         else: f.append('[0:v]null[vo]')
-        run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, '-i', a.voice, '-i', mus, '-filter_complex', ';'.join(f), '-map', '[vo]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '256k', '-t', str(D), out + '.tmp.mp4'])
+        run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, *sum([['-i', voices[n]] for n in names], []), '-i', mus, '-filter_complex', ';'.join(f), '-map', '[vo]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '256k', '-t', str(D), out + '.tmp.mp4'])
     else:
         run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, '-i', mus, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-af', 'lowpass=f=900,lowpass=f=900,volume=3dB,alimiter=limit=0.95', '-c:a', 'aac', '-b:a', '192k', '-t', str(D), out + '.tmp.mp4'])
     os.replace(out + '.tmp.mp4', out)
     tags = ' '.join('#' + t.lstrip('#') for t in sc.get('tags', [])) + ' #autoservice #autoservicepro'
     cap = sc.get('caption', '').strip()
-    post = {'date': a.jour, 'theme': sc.get('id', name), 'format': '3d' + ('-voix' if a.voice else ''),
+    post = {'date': a.jour, 'theme': sc.get('id', name), 'format': '3d' + ('-sketch' if a.voix_perso else '-voix' if voices else ''),
             'video_url': f'https://raw.githubusercontent.com/elbenzarti000-web/auto-service-media/main/media/{name}/video.mp4',
             'caption': f'{cap}\n\nAbonne-toi pour une astuce auto chaque jour.\n\n{LINKS}\n\n{tags}', 'youtube_title': sc.get('title', '')[:75] + ' #shorts',
             'youtube_description': f'{cap} Abonne-toi pour une astuce auto chaque jour.\n\nAuto Service PRO : votre voiture entre de bonnes mains !\n\n{LINKS}\n\n{tags}',

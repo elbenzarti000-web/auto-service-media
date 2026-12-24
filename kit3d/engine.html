@@ -81,6 +81,7 @@ function person(o){const g=new THREE.Group(),sk=M(o.skin,{roughness:.7}),sh=M(o.
  g.arms=[arm(-.27),arm(.27)];
  const head=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),sk);head.scale.set(.95,1.1,1);head.position.y=1.77;head.castShadow=true;g.add(head);g.head=head;
  const hair=new THREE.Mesh(new THREE.SphereGeometry(.148,16,10,0,Math.PI*2,0,Math.PI/2),M(o.hair,{roughness:.9}));hair.position.y=1.81;hair.rotation.z=.35;g.add(hair);
+ if(o.long){const lh=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.22,4,12),M(o.hair,{roughness:.9}));lh.scale.set(.75,1,1.05);lh.position.set(-.07,1.66,0);g.add(lh)}
  if(o.cap){const c=new THREE.Mesh(new THREE.CylinderGeometry(.155,.155,.08,16),M(o.cap));c.position.y=1.9;g.add(c);const v=new THREE.Mesh(new THREE.BoxGeometry(.04,.02,.22),M(o.cap));v.position.set(.17,1.87,0);g.add(v)}
  // visage : yeux (blanc + pupille), sourcils, nez, oreilles, bouche qui change selon l'humeur
  const face=new THREE.Group();face.position.y=1.77;g.add(face);g.face=face;g.brows=[];
@@ -88,7 +89,7 @@ function person(o){const g=new THREE.Group(),sk=M(o.skin,{roughness:.7}),sh=M(o.
   const pu=new THREE.Mesh(new THREE.SphereGeometry(.013,8,6),M(0x1b120c,{roughness:.2}));pu.position.set(.134,.035,z);face.add(pu);
   const br=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,.05),M(o.hair,{roughness:.9}));br.position.set(.128,.075,z);face.add(br);g.brows.push(br);
   const ear=new THREE.Mesh(new THREE.SphereGeometry(.032,8,8),sk);ear.scale.set(.6,1,.5);ear.position.set(0,.0,z*2.85);face.add(ear)}
- const nose=new THREE.Mesh(new THREE.ConeGeometry(.022,.06,8),sk);nose.rotation.z=-Math.PI/2;nose.position.set(.15,-.005,0);face.add(nose);
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.024,.04,10),sk);nose.rotation.z=-Math.PI/2;nose.position.set(.145,-.005,0);face.add(nose);
  const lipM=M(0x7a3b33,{roughness:.6});g.mouth={};
  for(const[k,rx]of[['smile',Math.PI],['frown',0]]){const m=new THREE.Mesh(new THREE.TorusGeometry(.03,.007,6,14,Math.PI),lipM);m.rotation.set(rx,Math.PI/2,0);m.position.set(.13,k==='smile'?-.045:-.068,0);face.add(m);g.mouth[k]=m}
  {const m=new THREE.Mesh(new THREE.BoxGeometry(.008,.008,.05),lipM);m.position.set(.132,-.055,0);face.add(m);g.mouth.neutral=m}
@@ -102,7 +103,7 @@ function person(o){const g=new THREE.Group(),sk=M(o.skin,{roughness:.7}),sh=M(o.
 function pose(p,x,z,face,walk,ph){p.position.set(x,0,z);p.rotation.y=-face;const a=walk?Math.sin(ph)*.55:0;p.legs[0].rotation.z=a;p.legs[1].rotation.z=-a;
  if(!p.phone){p.arms[0].rotation.z=-a*.8;p.arms[1].rotation.z=a*.8}p.position.y=walk?Math.abs(Math.cos(ph))*.03:0}
 const PEOPLE=SC.props?.people||['conducteur',...(P.arrive==='van'?['mecano']:[]),...(PLACE!=='route'?['passants']:[])];
-const driver=PEOPLE.includes('conducteur')?person({skin:0xc68f6a,shirt:0x2f3a4a,pants:0x2b2b30,hair:0x1c1410,vest:!!P.triangle||P.rail&&NIGHT}):null;
+const driver=PEOPLE.includes('conducteur')?person(P.driver_f?{skin:0xe0b08c,shirt:0x9d2b4a,pants:0x2b2b30,hair:0x3a2414,long:true,vest:!!P.triangle||P.rail&&NIGHT}:{skin:0xc68f6a,shirt:0x2f3a4a,pants:0x2b2b30,hair:0x1c1410,vest:!!P.triangle||P.rail&&NIGHT}):null;
 if(driver){driver.phone=true;driver.arms[1].rotation.set(0,0,-2.4);const ph=new THREE.Mesh(new THREE.BoxGeometry(.02,.15,.08),M(0x111111,{emissive:0x335577,emissiveIntensity:.6}));ph.position.set(0,-.62,0);driver.arms[1].add(ph)}
 const meca=PEOPLE.includes('mecano')?person({skin:0x8d5a3b,shirt:0x1e3a5f,pants:0x1e3a5f,hair:0x0d0b09,cap:0xF97316,stripe:true}):null;
 if(meca){const tb=new THREE.Mesh(new THREE.BoxGeometry(.45,.24,.22),M(0xc81e1e,{metalness:.4,roughness:.4}));tb.position.set(0,-.72,0);meca.arms[1].add(tb);meca.tb=tb}
@@ -203,6 +204,8 @@ const CAMS={hook_close:[[-1.4,.95,-6.6],[-2.1,.9,-5.4],[-4.2,.8,-2.2],[-4.2,.8,-
  arrival:[[-1.4,1.6,-9],[-1.6,1.8,-7.5],[-4.4,1,10],[-4.4,1,5]],
  engine_top:[[-3.2,2.5,-3.9],[-3.7,2.2,-3.6],[-4.6,.85,-1.5],[-4.6,.85,-1.4]],
  driver_face:[[-5.45,1.78,-2.15],[-5.6,1.77,-2.3],[-6.35,1.74,-2.87],[-6.35,1.75,-2.87]],
+ meca_face:[[-5.0,1.8,-3.6],[-4.9,1.78,-3.45],[-4.0,1.74,-2.9],[-4.0,1.75,-2.9]],
+ two_shot:[[-5.2,2.0,-9.6],[-5.2,1.9,-8.8],[-5.2,1.3,-2.9],[-5.2,1.3,-2.9]],
  rear_low:[[-2.2,.6,7.5],[-2.8,.7,5.6],[-4.6,.8,0],[-4.6,.9,-.4]]};
 const $=id=>document.getElementById(id);const hood=$('h'),sub=$('sub'),cap=$('cap'),n=$('n'),ct=$('ct'),txt=$('t'),lg=$('lg'),dl=$('dl');
 const SH=[];let acc=0;for(const s of SC.shots){SH.push([acc,acc+s.dur,s]);acc+=s.dur}const DUR=acc;window.DUR=DUR;
@@ -213,12 +216,14 @@ window.render=function(t){
  const blink=P.hazard&&(Math.floor(t*3)%2)?1:0;car.haz.forEach(m=>m.material.emissiveIntensity=blink*(NIGHT?5:3));car.hzL.intensity=blink*(NIGHT?7:2);car.hood.rotation.z=P.hood?.95:0;
  if(veh.visible){const k=E((t-P.arrive_at)/4),tz=lerp(95,P.arrive==='van'?8.4:9.2,k);veh.position.set(lerp(-2.0,-4.3,E((k-.6)/.4)),0,tz);
   const bp=t*9,on=t>P.arrive_at-.5?1:0;veh.bar.forEach((b,i)=>b.material.emissiveIntensity=(Math.sin(bp+i*2.1)>.2?6:0)*on);veh.beacon.intensity=(Math.sin(bp)>.2?(NIGHT?22:6):NIGHT?4:1)*on}
- if(driver){const lean=P.hood?Math.sin(t*1.3)*.08:0;if(P.hood&&t%6>3.2&&(P.arrive_at==null||t<P.arrive_at+8.4)){driver.phone=false;pose(driver,-4.1,-3.55,Math.PI/2*-1+0.0,false,0);driver.arms[1].rotation.set(0,0,-.3);driver.arms[0].rotation.z=-.9+lean;driver.rotation.y=Math.PI/2;driver.head.rotation.z=-.3}
+ if(driver){const lean=P.hood?Math.sin(t*1.3)*.08:0;if(P.hood&&t%6>3.2&&(P.arrive_at==null||t<P.arrive_at+7.2)){driver.phone=false;pose(driver,-4.1,-3.55,Math.PI/2*-1+0.0,false,0);driver.arms[1].rotation.set(0,0,-.3);driver.arms[0].rotation.z=-.9+lean;driver.rotation.y=Math.PI/2;driver.head.rotation.z=-.3}
   else{driver.phone=true;pose(driver,P.hood?-6.4:-6.7,P.hood?-2.9:-1.0,0,false,0);driver.rotation.y=P.hood?-.6:0;driver.arms[1].rotation.set(0,0,-2.4);driver.arms[0].rotation.z=Math.sin(t*2.1)*.25+(t%5<1.2?-.9:0);driver.head.rotation.z=Math.sin(t*.9)*.15}}
- if(meca){const t0=P.arrive==='van'&&P.arrive_at!=null?P.arrive_at+4.2:-99;meca.visible=t>=t0;if(meca.visible){const k=Math.min(1,(t-t0)/4.2),x=lerp(-2.4,-3.3,k),z=lerp(7.2,-2.9,k),walk=k<1;
-  pose(meca,x,z,walk?Math.atan2(-(-2.9-7.2),-3.3+2.4)*0+Math.PI/2*-1:Math.PI,walk,t*7);meca.rotation.y=walk?Math.PI:Math.PI/2+.9;if(!walk){meca.arms[0].rotation.z=-1.1+Math.sin(t*3)*.15;meca.tb.position.y=-.72}}}
- {const tArr=P.arrive_at!=null?P.arrive_at+4.2+4.2:99;if(driver)driver.setMood(t<tArr-4.2?'worried':t<tArr?'surprised':'happy');if(meca)meca.setMood('happy');
-  if(driver&&t<tArr-4.2&&!driver.phone)driver.head.rotation.z=-.3;if(driver&&t>=tArr){driver.phone=true;driver.arms[0].rotation.z=Math.sin(t*4)*.2-.2}}
+ if(meca){const t0=P.arrive==='van'&&P.arrive_at!=null?P.arrive_at+4.2:-99;meca.visible=t>=t0;if(meca.visible){const k=Math.min(1,(t-t0)/3),x=lerp(-2.4,driver?-4.0:-3.3,k),z=lerp(7.2,-2.9,k),walk=k<1;
+  pose(meca,x,z,walk?Math.atan2(-(-2.9-7.2),-3.3+2.4)*0+Math.PI/2*-1:Math.PI,walk,t*7);meca.rotation.y=walk?Math.PI/2:(driver?Math.PI:Math.PI/2+.9);if(!walk){meca.arms[0].rotation.z=-1.1+Math.sin(t*3)*.15;meca.tb.position.y=-.72}}}
+ {const tArr=P.arrive_at!=null?P.arrive_at+4.2+3:99;if(driver)driver.setMood(t<tArr-3?'worried':t<tArr?'surprised':'happy');if(meca)meca.setMood('happy');
+  if(driver&&t<tArr-3&&!driver.phone)driver.head.rotation.z=-.3;if(driver&&t>=tArr){driver.phone=true;driver.rotation.y=0;driver.arms[0].rotation.z=Math.sin(t*4)*.2-.2}}
+ {const sp=SH.find(x=>t>=x[0]&&t<x[1])?.[2];const who=sp?.speaker==='conducteur'?driver:sp?.speaker==='mecano'?meca:null;
+  if(who&&sp.talk&&t>=sp.talk[0]&&t<sp.talk[0]+sp.talk[1]){const open=Math.sin(t*23)+Math.sin(t*14.3)>.2;if(open){for(const k in who.mouth)who.mouth[k].visible=k==='oh'}who.head.rotation.z=Math.sin(t*5)*.06}}
  walkers.forEach(w=>{const z=((w.o+t*w.v)%80+80)%80-50;pose(w.p,w.x,z,0,true,t*6+w.o);w.p.rotation.y=w.v>0?0:Math.PI});
  steam.forEach((s,i)=>{const a=((t*.55+i/steam.length)%1);s.position.set(-4.5+Math.sin(i*7.3+t)*.3+a*.5,1.1+a*1.8,-1.6+Math.cos(i*3.1)*.3-a*.3);const sc=.35+a*1.1;s.scale.set(sc,sc,1);s.material.opacity=Math.sin(a*Math.PI)*(NIGHT?.22:.3)});
  if(RAIN){rs.forEach((r,i)=>{const y=((r[1]-t*14*r[3])%16+16)%16;const o=i*6;rp[o]=r[0];rp[o+1]=y;rp[o+2]=r[2]+C.position.z;rp[o+3]=r[0]+.05;rp[o+4]=y+.55;rp[o+5]=r[2]+C.position.z});rg.attributes.position.needsUpdate=true}
