@@ -1,0 +1,3 @@
+Personnages 3D : "Ultimate Animated Character Pack" par Quaternius (https://quaternius.com), licence CC0 (domaine public).
+Source : https://opengameart.org/content/animated-characters-pack
+Fichiers utilisés tels quels : Casual_Female, Casual_Male, Casual2_Female, Casual3_Female, Suit_Male, Worker_Male (.fbx).
