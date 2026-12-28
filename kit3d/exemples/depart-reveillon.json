@@ -1,0 +1,102 @@
+{
+ "id": "depart-reveillon-montagne",
+ "env": {
+  "place": "montagne",
+  "night": false,
+  "lowpoly": true
+ },
+ "car": {
+  "color": "#e0662a"
+ },
+ "props": {
+  "hood": true,
+  "hazard": false,
+  "arrive": "van",
+  "arrive_at": 7.1,
+  "people": [
+   "conducteur",
+   "mecano"
+  ]
+ },
+ "shots": [
+  {
+   "dur": 2.35,
+   "cam": "driver_face",
+   "cut": [
+    0,
+    2.18
+   ],
+   "voice": "Tu prends la route pour le réveillon ? Attends !",
+   "hook": "Réveillon :\ntu prends la route ?",
+   "sub": "Attends !"
+  },
+  {
+   "dur": 3.35,
+   "cam": "roue",
+   "cut": [
+    2.18,
+    5.4
+   ],
+   "voice": "Avant de partir, vérifie la pression de tes pneus, à froid.",
+   "n": "1",
+   "cap": "La pression\ndes pneus",
+   "small": "pneus froids",
+   "pose": "roue"
+  },
+  {
+   "dur": 2.95,
+   "cam": "engine_top",
+   "cut": [
+    5.4,
+    8.2
+   ],
+   "voice": "Regarde le niveau d'huile, et le liquide de refroidissement.",
+   "n": "2",
+   "cap": "Huile et\nrefroidissement",
+   "small": "moteur froid"
+  },
+  {
+   "dur": 1.75,
+   "cam": "front_low",
+   "cut": [
+    8.2,
+    9.72
+   ],
+   "voice": "Et teste tous tes feux.",
+   "n": "3",
+   "cap": "Tous les feux",
+   "lights": true
+  },
+  {
+   "dur": 2.7,
+   "cam": "arrival",
+   "cut": [
+    9.72,
+    12.28
+   ],
+   "voice": "Un doute ? Un mécano peut venir jusqu'à chez toi.",
+   "cap": "Un doute ?",
+   "small": "un mécano vient jusqu'à toi"
+  },
+  {
+   "dur": 4.4,
+   "cam": "fin",
+   "cut": [
+    12.28,
+    14.96
+   ],
+   "voice": "Trouve-le sur Auto Service PRO. Bonne route !",
+   "big": "Trouve-le sur\n*Auto Service PRO*",
+   "pose": "joie"
+  }
+ ],
+ "caption": "Tu prends la route pour le réveillon ? Avant de partir : pression des pneus à froid, niveau d'huile, liquide de refroidissement et tous les feux. Un doute ? Trouve un mécano qui vient jusqu'à toi sur Auto Service PRO. Tu fais la route cette année ?",
+ "title": "Réveillon : 3 vérifications avant de prendre la route",
+ "x": "Réveillon : avant la route, vérifie pneus à froid, huile, liquide de refroidissement et feux.",
+ "tags": [
+  "reveillon",
+  "securiteroutiere",
+  "entretienauto",
+  "mecanicien"
+ ]
+}

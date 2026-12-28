@@ -112,7 +112,8 @@ def main():
         for nm, f in voices.items():
             idx = [i for i, s in enumerate(shots) if who(s) == nm]
             if idx:
-                for i, cut in zip(idx, voice_cuts(f, [shots[i] for i in idx])): segs[i] = (nm, *cut)
+                # « cut » dans le plan : bornes exactes de la voix (mots horodatés), sinon coupe aux pauses
+                for i, cut in zip(idx, voice_cuts(f, [shots[i] for i in idx])): segs[i] = (nm, *shots[i].get('cut', cut))
         missing = [i for i, s in enumerate(shots) if s.get('voice') and segs[i] is None]
         assert not missing, f'pas de voix pour les plans {missing} (speaker sans --voix-perso)'
         start = 0; nxt = 0.0
