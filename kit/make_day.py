@@ -9,7 +9,7 @@ import json, os, sys, subprocess, datetime, shutil
 KIT = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(KIT)
 APPLE = 'https://apps.apple.com/fr/app/autoservicepro/id6760113642'
 PLAY = 'https://play.google.com/store/apps/details?id=app.emergent.proadminbuild0d6c5d7e'
-SITE = 'https://pro-admin-build.emergent.host/'
+SITE = 'https://autoservicepro.win'
 LINKS = 'iPhone : ' + APPLE + '\nAndroid : ' + PLAY + '\nSite : ' + SITE
 
 def opt(k):

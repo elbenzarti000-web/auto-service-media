@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 K = os.path.join(ROOT, 'kit3d')
 LINKS = ("iPhone : https://apps.apple.com/fr/app/autoservicepro/id6760113642\n"
          "Android : https://play.google.com/store/apps/details?id=app.emergent.proadminbuild0d6c5d7e\n"
-         "Site : https://pro-admin-build.emergent.host/")
+         "Site : https://autoservicepro.win")
 
 def run(cmd, **kw):
     subprocess.run(cmd, check=True, **kw)
