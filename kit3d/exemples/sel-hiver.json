@@ -1,0 +1,232 @@
+{
+ "id": "sel-hiver",
+ "date": "2027-01-06",
+ "title": "Sel d'hiver : rince le dessous",
+ "env": {
+  "place": "maison",
+  "night": false,
+  "lowpoly": true
+ },
+ "car": {
+  "color": "#2f6fd6"
+ },
+ "props": {
+  "driver_f": false,
+  "hood": false,
+  "hazard": false,
+  "arrive": "van",
+  "arrive_at": 4.94,
+  "people": [
+   "conducteur",
+   "mecano"
+  ],
+  "van": "LAVAGE"
+ },
+ "caption": "Le sel de l'hiver s'accroche sous la voiture et favorise la rouille. Rince la carrosserie, surtout le dessous et les passages de roues. Un laveur peut venir chez toi : Auto Service PRO. Tu laves souvent l'hiver ?",
+ "x": "Le sel d'hiver favorise la rouille : rince le dessous de ta voiture.",
+ "tags": [
+  "hiver",
+  "lavageauto",
+  "rouille",
+  "voiture"
+ ],
+ "shots": [
+  {
+   "dur": 4.22,
+   "cut": [
+    24.74,
+    28.66
+   ],
+   "voice": "L'hiver, le sel s'accroche sous ta voiture, et il favorise la rouille.",
+   "cam": [
+    [
+     -0.9,
+     1.15,
+     -3.9
+    ],
+    [
+     -1.0959999999999996,
+     1.108,
+     -3.718
+    ],
+    [
+     -3.7,
+     0.55,
+     -1.3
+    ],
+    [
+     -3.7,
+     0.55,
+     -1.3
+    ]
+   ],
+   "act": {},
+   "hook": "Le sel abîme\nta voiture"
+  },
+  {
+   "dur": 3.72,
+   "cut": [
+    28.68,
+    32.1
+   ],
+   "voice": "Rince la carrosserie, et surtout le dessous et les passages de roues.",
+   "cam": [
+    [
+     2.4,
+     1.9,
+     -5.2
+    ],
+    [
+     1.959,
+     1.823,
+     -4.906000000000001
+    ],
+    [
+     -3.9,
+     0.8,
+     -1.0
+    ],
+    [
+     -3.9,
+     0.8,
+     -1.0
+    ]
+   ],
+   "act": {
+    "meca": {
+     "at": [
+      -2.3,
+      -1.0
+     ],
+     "idle": "Punch",
+     "mood": "happy",
+     "look": [
+      -4.6,
+      -1.0
+     ]
+    }
+   },
+   "fx": "water",
+   "cap": "Dessous + passages de roues",
+   "n": "1"
+  },
+  {
+   "dur": 2.7,
+   "cut": [
+    32.12,
+    34.52
+   ],
+   "voice": "Pas le temps ? Un laveur vient jusqu'à chez toi.",
+   "cam": [
+    [
+     1.6,
+     2.2,
+     -6.4
+    ],
+    [
+     1.2360000000000002,
+     2.1160000000000005,
+     -5.672000000000001
+    ],
+    [
+     -3.6,
+     1.0,
+     4.0
+    ],
+    [
+     -3.6,
+     1.0,
+     4.0
+    ]
+   ],
+   "act": {
+    "lea": {
+     "at": [
+      -2.7,
+      -2.55
+     ],
+     "idle": "Idle",
+     "mood": "happy",
+     "look": [
+      -3,
+      8
+     ]
+    },
+    "meca": {
+     "at": [
+      -2.3,
+      6.0
+     ],
+     "idle": "Idle",
+     "mood": "neutral",
+     "look": [
+      0.7000000000000002,
+      6.0
+     ],
+     "to": [
+      -2.6,
+      0.6
+     ]
+    }
+   },
+   "cap": "Lavage à domicile"
+  },
+  {
+   "dur": 3.4,
+   "cut": [
+    34.55,
+    35.65
+   ],
+   "voice": "Auto Service PRO.",
+   "cam": [
+    [
+     5.2,
+     2.6,
+     -6.6
+    ],
+    [
+     4.584000000000001,
+     2.4775,
+     -6.201
+    ],
+    [
+     -3.6,
+     0.85,
+     -0.9
+    ],
+    [
+     -3.6,
+     0.85,
+     -0.9
+    ]
+   ],
+   "act": {
+    "lea": {
+     "at": [
+      -2.7,
+      -2.55
+     ],
+     "idle": "Victory",
+     "mood": "happy",
+     "look": [
+      4,
+      -4
+     ]
+    },
+    "meca": {
+     "at": [
+      -2.6,
+      -0.3
+     ],
+     "idle": "Idle",
+     "mood": "happy",
+     "look": [
+      4,
+      -4
+     ]
+    }
+   },
+   "big": "Un laveur chez toi :\n*Auto Service PRO*"
+  }
+ ]
+}

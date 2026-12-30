@@ -1,0 +1,284 @@
+{
+ "id": "surchauffe",
+ "date": "2027-01-04",
+ "title": "Moteur qui chauffe : le bon réflexe",
+ "env": {
+  "place": "ville",
+  "night": false,
+  "lowpoly": true
+ },
+ "car": {
+  "color": "#2e8b57"
+ },
+ "props": {
+  "driver_f": false,
+  "hood": false,
+  "hazard": false,
+  "arrive": "van",
+  "arrive_at": 5.92,
+  "people": [
+   "conducteur",
+   "mecano"
+  ],
+  "van": null
+ },
+ "caption": "Aiguille de température dans le rouge ? Arrête-toi, coupe le moteur, et n'ouvre jamais le bouchon à chaud. Appelle un pro : sur Auto Service PRO, il vient jusqu'à toi. Ça t'est déjà arrivé ?",
+ "x": "Moteur qui chauffe ? Arrête-toi, coupe le moteur, bouchon fermé à chaud.",
+ "tags": [
+  "surchauffe",
+  "moteur",
+  "panne",
+  "mecanicien"
+ ],
+ "shots": [
+  {
+   "dur": 2.44,
+   "cut": [
+    12.34,
+    14.48
+   ],
+   "voice": "L'aiguille de température monte dans le rouge ?",
+   "cam": [
+    [
+     -0.9,
+     2.5,
+     -5.6
+    ],
+    [
+     -1.1519999999999997,
+     2.4195,
+     -5.305999999999999
+    ],
+    [
+     -4.5,
+     1.35,
+     -1.4
+    ],
+    [
+     -4.5,
+     1.35,
+     -1.4
+    ]
+   ],
+   "act": {
+    "lea": {
+     "at": [
+      -2.7,
+      -2.55
+     ],
+     "idle": "Idle",
+     "mood": "surprised",
+     "look": [
+      0.2999999999999998,
+      -2.55
+     ]
+    }
+   },
+   "fx": "temp",
+   "hood": true,
+   "hook": "Aiguille dans le rouge ?"
+  },
+  {
+   "dur": 2.76,
+   "cut": [
+    14.5,
+    16.96
+   ],
+   "voice": "Arrête-toi en sécurité, et coupe le moteur.",
+   "cam": [
+    [
+     2.4,
+     1.9,
+     -5.2
+    ],
+    [
+     1.959,
+     1.823,
+     -4.906000000000001
+    ],
+    [
+     -3.9,
+     0.8,
+     -1.0
+    ],
+    [
+     -3.9,
+     0.8,
+     -1.0
+    ]
+   ],
+   "act": {
+    "lea": {
+     "at": [
+      -2.7,
+      -2.55
+     ],
+     "idle": "Idle",
+     "mood": "worried",
+     "look": [
+      2.4,
+      -5.2
+     ]
+    }
+   },
+   "fx": "steam",
+   "hood": true,
+   "cap": "Arrêt + moteur coupé",
+   "n": "1"
+  },
+  {
+   "dur": 3.72,
+   "cut": [
+    16.98,
+    20.4
+   ],
+   "voice": "N'ouvre jamais le bouchon de refroidissement à chaud : tu peux te brûler.",
+   "cam": [
+    [
+     -2.4,
+     2.6,
+     -5.0
+    ],
+    [
+     -2.533,
+     2.5055,
+     -4.769
+    ],
+    [
+     -4.3,
+     1.25,
+     -1.7
+    ],
+    [
+     -4.3,
+     1.25,
+     -1.7
+    ]
+   ],
+   "act": {},
+   "fx": "cap",
+   "hood": true,
+   "cap": "Bouchon : jamais à chaud",
+   "n": "2"
+  },
+  {
+   "dur": 2.02,
+   "cut": [
+    20.42,
+    22.14
+   ],
+   "voice": "Attends, puis appelle un pro.",
+   "cam": [
+    [
+     1.6,
+     2.2,
+     -6.4
+    ],
+    [
+     1.2360000000000002,
+     2.1160000000000005,
+     -5.672000000000001
+    ],
+    [
+     -3.6,
+     1.0,
+     4.0
+    ],
+    [
+     -3.6,
+     1.0,
+     4.0
+    ]
+   ],
+   "act": {
+    "lea": {
+     "at": [
+      -2.7,
+      -2.55
+     ],
+     "idle": "Idle",
+     "mood": "happy",
+     "look": [
+      -3,
+      8
+     ]
+    },
+    "meca": {
+     "at": [
+      -2.3,
+      7.0
+     ],
+     "idle": "Idle",
+     "mood": "neutral",
+     "look": [
+      0.7000000000000002,
+      7.0
+     ],
+     "to": [
+      -2.6,
+      0.6
+     ]
+    }
+   },
+   "cap": "Appelle un pro",
+   "n": "3"
+  },
+  {
+   "dur": 4.91,
+   "cut": [
+    22.14,
+    24.75
+   ],
+   "voice": "Sur Auto Service PRO, il vient jusqu'à toi.",
+   "cam": [
+    [
+     5.2,
+     2.6,
+     -6.6
+    ],
+    [
+     4.584000000000001,
+     2.4775,
+     -6.201
+    ],
+    [
+     -3.6,
+     0.85,
+     -0.9
+    ],
+    [
+     -3.6,
+     0.85,
+     -0.9
+    ]
+   ],
+   "act": {
+    "lea": {
+     "at": [
+      -2.7,
+      -2.55
+     ],
+     "idle": "Victory",
+     "mood": "happy",
+     "look": [
+      4,
+      -4
+     ]
+    },
+    "meca": {
+     "at": [
+      -2.6,
+      -0.3
+     ],
+     "idle": "Idle",
+     "mood": "happy",
+     "look": [
+      4,
+      -4
+     ]
+    }
+   },
+   "big": "Il vient jusqu'à toi :\n*Auto Service PRO*"
+  }
+ ]
+}

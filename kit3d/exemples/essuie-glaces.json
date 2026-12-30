@@ -1,0 +1,267 @@
+{
+ "id": "essuie-glaces",
+ "date": "2027-01-03",
+ "title": "Essuie-glaces qui laissent des traces",
+ "env": {
+  "place": "ville",
+  "night": true,
+  "rain": true,
+  "lowpoly": true
+ },
+ "car": {
+  "color": "#d8d8d8"
+ },
+ "props": {
+  "driver_f": true,
+  "hood": false,
+  "hazard": false,
+  "arrive": "van",
+  "arrive_at": 8.56,
+  "people": [
+   "conducteur",
+   "mecano"
+  ],
+  "van": null
+ },
+ "caption": "Des traces sur le pare-brise sous la pluie ? Balais usés : change-les, mets un lave-glace antigel, et ralentis en attendant. Trouve un pro sur Auto Service PRO. Tu les changes tous les combien ?",
+ "x": "Essuie-glaces qui laissent des traces ? Change les balais et roule plus doucement.",
+ "tags": [
+  "pluie",
+  "essuieglaces",
+  "voiture",
+  "conseilauto"
+ ],
+ "shots": [
+  {
+   "dur": 2.72,
+   "cut": [
+    0,
+    2.42
+   ],
+   "voice": "Sous la pluie, tes essuie-glaces laissent des traces ?",
+   "cam": [
+    [
+     -3.5,
+     2.25,
+     -4.6
+    ],
+    [
+     -3.577,
+     2.1765,
+     -4.3305
+    ],
+    [
+     -4.6,
+     1.2,
+     -0.75
+    ],
+    [
+     -4.6,
+     1.2,
+     -0.75
+    ]
+   ],
+   "act": {
+    "lea": {
+     "at": [
+      -2.7,
+      -2.55
+     ],
+     "idle": "Idle",
+     "mood": "worried",
+     "look": [
+      0.2999999999999998,
+      -2.55
+     ]
+    }
+   },
+   "wipers": true,
+   "hook": "Des traces\nsur le pare-brise ?"
+  },
+  {
+   "dur": 2.7,
+   "cut": [
+    2.42,
+    4.82
+   ],
+   "voice": "Les balais sont sûrement usés. Change-les.",
+   "cam": [
+    [
+     -3.5,
+     2.25,
+     -4.6
+    ],
+    [
+     -3.577,
+     2.1765,
+     -4.3305
+    ],
+    [
+     -4.6,
+     1.2,
+     -0.75
+    ],
+    [
+     -4.6,
+     1.2,
+     -0.75
+    ]
+   ],
+   "act": {
+    "lea": {
+     "at": [
+      -2.7,
+      -2.55
+     ],
+     "idle": "Idle",
+     "mood": "neutral",
+     "look": [
+      0.2999999999999998,
+      -2.55
+     ]
+    }
+   },
+   "wipers": true,
+   "cap": "Balais usés",
+   "n": "1"
+  },
+  {
+   "dur": 2.86,
+   "cut": [
+    4.82,
+    7.38
+   ],
+   "voice": "Et remplis le lave-glace avec un produit antigel.",
+   "cam": [
+    [
+     -2.7,
+     2.45,
+     -4.9
+    ],
+    [
+     -2.8015,
+     2.373,
+     -4.679500000000001
+    ],
+    [
+     -4.15,
+     1.35,
+     -1.75
+    ],
+    [
+     -4.15,
+     1.35,
+     -1.75
+    ]
+   ],
+   "act": {},
+   "fx": "jug",
+   "hood": true,
+   "cap": "Lave-glace antigel",
+   "n": "2"
+  },
+  {
+   "dur": 3.28,
+   "cut": [
+    7.38,
+    10.36
+   ],
+   "voice": "En attendant, ralentis et garde tes distances.",
+   "cam": [
+    [
+     -0.6000000000000001,
+     1.55,
+     -2.4899999999999998
+    ],
+    [
+     -0.8500000000000001,
+     1.52,
+     -2.52
+    ],
+    [
+     -2.7,
+     1.36,
+     -2.55
+    ],
+    [
+     -2.7,
+     1.36,
+     -2.55
+    ]
+   ],
+   "act": {
+    "lea": {
+     "at": [
+      -2.7,
+      -2.55
+     ],
+     "idle": "Idle",
+     "mood": "neutral",
+     "look": [
+      0.2999999999999998,
+      -2.55
+     ]
+    }
+   },
+   "cap": "Ralentis",
+   "n": "3"
+  },
+  {
+   "dur": 5.18,
+   "cut": [
+    10.36,
+    13.24
+   ],
+   "voice": "Besoin d'aide ? Trouve un pro sur Auto Service PRO.",
+   "cam": [
+    [
+     0.6,
+     2.1,
+     -7.2
+    ],
+    [
+     0.3060000000000005,
+     2.0125,
+     -6.759
+    ],
+    [
+     -3.6,
+     0.85,
+     -0.9
+    ],
+    [
+     -3.6,
+     0.85,
+     -0.9
+    ]
+   ],
+   "act": {
+    "lea": {
+     "at": [
+      -2.7,
+      -2.55
+     ],
+     "idle": "Victory",
+     "mood": "happy",
+     "look": [
+      0.6,
+      -7.2
+     ]
+    },
+    "meca": {
+     "at": [
+      -2.6,
+      -0.3
+     ],
+     "idle": "Idle",
+     "mood": "happy",
+     "look": [
+      0.6,
+      -7.2
+     ]
+    }
+   },
+   "big": "Trouve un pro sur\n*Auto Service PRO*"
+  }
+ ]
+}

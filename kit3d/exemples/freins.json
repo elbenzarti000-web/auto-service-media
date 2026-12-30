@@ -1,0 +1,263 @@
+{
+ "id": "freins",
+ "date": "2027-01-05",
+ "title": "Freins qui grincent : n'attends pas",
+ "env": {
+  "place": "parking",
+  "night": false,
+  "lowpoly": true
+ },
+ "car": {
+  "color": "#f2b01e"
+ },
+ "props": {
+  "driver_f": true,
+  "hood": false,
+  "hazard": false,
+  "arrive": "van",
+  "arrive_at": 3.88,
+  "people": [
+   "conducteur",
+   "mecano"
+  ],
+  "van": null
+ },
+ "caption": "Ça grince quand tu freines ? Les plaquettes sont peut-être usées. N'attends pas et fais contrôler tes freins. Mécano près de chez toi sur Auto Service PRO. Tes freins, contrôlés quand ?",
+ "x": "Ça grince au freinage ? Fais contrôler tes freins sans attendre.",
+ "tags": [
+  "freins",
+  "securiteroutiere",
+  "entretienauto",
+  "mecanicien"
+ ],
+ "shots": [
+  {
+   "dur": 1.68,
+   "cut": [
+    13.24,
+    14.62
+   ],
+   "voice": "Ça grince quand tu freines ?",
+   "cam": [
+    [
+     -0.9,
+     1.15,
+     -3.9
+    ],
+    [
+     -1.0959999999999996,
+     1.108,
+     -3.718
+    ],
+    [
+     -3.7,
+     0.55,
+     -1.3
+    ],
+    [
+     -3.7,
+     0.55,
+     -1.3
+    ]
+   ],
+   "act": {},
+   "fx": "sparks",
+   "hook": "Ça grince\nquand tu freines ?"
+  },
+  {
+   "dur": 1.86,
+   "cut": [
+    14.64,
+    16.2
+   ],
+   "voice": "Tes plaquettes sont peut-être usées.",
+   "cam": [
+    [
+     2.4,
+     1.9,
+     -5.2
+    ],
+    [
+     1.959,
+     1.823,
+     -4.906000000000001
+    ],
+    [
+     -3.9,
+     0.8,
+     -1.0
+    ],
+    [
+     -3.9,
+     0.8,
+     -1.0
+    ]
+   ],
+   "act": {
+    "lea": {
+     "at": [
+      -2.7,
+      -2.55
+     ],
+     "idle": "Idle",
+     "mood": "surprised",
+     "look": [
+      2.4,
+      -5.2
+     ]
+    }
+   },
+   "cap": "Plaquettes usées ?",
+   "n": "1"
+  },
+  {
+   "dur": 3.34,
+   "cut": [
+    16.2,
+    19.24
+   ],
+   "voice": "N'attends pas : plus tu roules, plus la réparation coûte cher.",
+   "cam": [
+    [
+     -0.9,
+     1.15,
+     -3.9
+    ],
+    [
+     -1.0959999999999996,
+     1.108,
+     -3.718
+    ],
+    [
+     -3.7,
+     0.55,
+     -1.3
+    ],
+    [
+     -3.7,
+     0.55,
+     -1.3
+    ]
+   ],
+   "act": {},
+   "fx": "sparks",
+   "cap": "N'attends pas",
+   "n": "2"
+  },
+  {
+   "dur": 1.48,
+   "cut": [
+    19.24,
+    20.42
+   ],
+   "voice": "Fais contrôler tes freins.",
+   "cam": [
+    [
+     2.4,
+     1.9,
+     -5.2
+    ],
+    [
+     1.959,
+     1.823,
+     -4.906000000000001
+    ],
+    [
+     -3.9,
+     0.8,
+     -1.0
+    ],
+    [
+     -3.9,
+     0.8,
+     -1.0
+    ]
+   ],
+   "act": {
+    "lea": {
+     "at": [
+      -2.7,
+      -2.55
+     ],
+     "idle": "Idle",
+     "mood": "neutral",
+     "look": [
+      2.4,
+      -5.2
+     ]
+    },
+    "meca": {
+     "at": [
+      -2.9,
+      -1.3
+     ],
+     "idle": "Punch",
+     "mood": "neutral",
+     "look": [
+      -4.6,
+      -1.3
+     ]
+    }
+   },
+   "cap": "Contrôle des freins",
+   "n": "3"
+  },
+  {
+   "dur": 4.63,
+   "cut": [
+    20.42,
+    22.75
+   ],
+   "voice": "Un mécano près de chez toi ? Auto Service PRO.",
+   "cam": [
+    [
+     5.2,
+     2.6,
+     -6.6
+    ],
+    [
+     4.584000000000001,
+     2.4775,
+     -6.201
+    ],
+    [
+     -3.6,
+     0.85,
+     -0.9
+    ],
+    [
+     -3.6,
+     0.85,
+     -0.9
+    ]
+   ],
+   "act": {
+    "lea": {
+     "at": [
+      -2.7,
+      -2.55
+     ],
+     "idle": "Victory",
+     "mood": "happy",
+     "look": [
+      4,
+      -4
+     ]
+    },
+    "meca": {
+     "at": [
+      -2.6,
+      -0.3
+     ],
+     "idle": "Idle",
+     "mood": "happy",
+     "look": [
+      4,
+      -4
+     ]
+    }
+   },
+   "big": "Un mécano près de toi :\n*Auto Service PRO*"
+  }
+ ]
+}
